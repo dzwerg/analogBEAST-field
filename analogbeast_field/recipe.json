@@ -1,7 +1,7 @@
 {
-  "about": "analogBEAST-field 1.0.0: standalone synthesizer for OP-1 Field / open-field, with seven fixed two-line labels and five factory sounds.",
+  "about": "analogBEAST-Field v1.3: SUB, OVERTONES, glide, internal 2/3-voice unison, two-slot modulation matrix, plus new pages. Experimental.",
   "name": "analogbeast",
-  "version": 100,
+  "version": 105,
   "interface": 1,
   "build": "build_r6e_analogbeast",
   "sources": [
@@ -25,7 +25,7 @@
         "name": "analogbeast",
         "stereo": false,
         "cycles": 40000,
-        "voice_bytes": 44,
+        "voice_bytes": 96,
         "voice_align": 4,
         "render": "abfield_render",
         "reset": null,
