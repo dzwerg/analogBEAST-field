@@ -1,6 +1,6 @@
 # ANALOGBEAST FIELD v1.4 · Prüfbericht
 
-**Experimenteller Stand für OS 1.7.3.** BF707-Cross-Build und Rechnertests bestanden. Auf dem OP-1 Field wurden weder Laufzeit noch Bedienung noch Preset-Speicherung geprüft. Ob die Schutzabschaltung beim gemeldeten Wobble-Sound ausbleibt, ist offen.
+**Release v1.4 für OS 1.7.3.** BF707-Cross-Build und Rechnertests bestanden. Am 23.12.2026 meldete der Maintainer nach praktischen Spiel- und Belastungstests des Packs auf seinem OP-1 Field, dass er die frühere Schutzabschaltung nicht mehr reproduzieren konnte. Keine quantitativen Gerätemesswerte oder vollständige Hardware-Testmatrix liegen vor.
 
 ## DSP und Messungen
 
@@ -88,7 +88,7 @@ Der 32-Bit-Test benötigt Linux mit i386-Unterstützung oder `qemu-i386` im PATH
 **SHA-256 von analogbeast.pack**
 `c93ad174a0ae01a8659f4c30e7c8f06a15f05c5291a4d3bcc7a15912377650ae`
 
-## Offener Test am OP-1 Field
+## Weitere systematische Tests am OP-1 Field
 
 1. Eigene Sounds und Slots sichern, Pack-Hash, OS, Loader, Base und aktive Packs protokollieren. Mit geringer Lautstärke beginnen. Ein neues Preset für jeden Speichertest verwenden.
 2. Tatsächliches Wobble-Preset, Testpreset und Ladder-Stresstest mit einer, drei und sechs gehaltenen Noten spielen. Dann siebte Note, schnelle Akkordwechsel und lange Releases. Mono, Poly, internes Dual/Triple und die Spielmodi des OP-1 unterscheiden.
