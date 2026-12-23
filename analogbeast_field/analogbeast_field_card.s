@@ -13,6 +13,8 @@
  * the card, each ask's table follows the list, the list of names of an ask of places follows its table, and an
  * engine's list of sounds and their texts follow its table.
  * Level 10 adds no kind of ask: its mark is that of a base that offers op1f_param_heard, the value as heard.
+ * Base 65 (module/build_r6e_card.h, "Base 65: more values"): a table has more values, so a word
+ * behind the other marks' names the mark op1f_more_1, and a base before 65 leaves the pack out. Nothing reads it.
  */
 .section .rodata
 .balign 4
@@ -21,10 +23,15 @@
 op1f_card_analogbeast_level:
     .long op1f_level_10
 .size op1f_card_analogbeast_level, .-op1f_card_analogbeast_level
+.global op1f_card_analogbeast_more
+.type op1f_card_analogbeast_more, STT_OBJECT
+op1f_card_analogbeast_more:
+    .long op1f_more_1
+.size op1f_card_analogbeast_more, .-op1f_card_analogbeast_more
 .global op1f_card_analogbeast
 .type op1f_card_analogbeast, STT_OBJECT
 op1f_card_analogbeast:
-    .long 0x44524143, 64, 10, 105
+    .long 0x44524143, 64, 10, 140
     .ascii "analogbeast"
     .fill 5, 1, 0
     .long abfield_frame
@@ -39,13 +46,13 @@ op1f_card_analogbeast:
 .global op1f_card_analogbeast_asks
 .type op1f_card_analogbeast_asks, STT_OBJECT
 op1f_card_analogbeast_asks:
-    .long 8, 284, op1f_card_analogbeast_ask_0
+    .long 8, 292, op1f_card_analogbeast_ask_0
     .long 6, 324, op1f_card_analogbeast_ask_1
 .size op1f_card_analogbeast_asks, .-op1f_card_analogbeast_asks
 .global op1f_card_analogbeast_ask_0
 .type op1f_card_analogbeast_ask_0, STT_OBJECT
 op1f_card_analogbeast_ask_0:
-    .long 284
+    .long 292
     .ascii "analogbeast"
     .fill 5, 1, 0
     .long 0
@@ -98,7 +105,163 @@ op1f_card_analogbeast_ask_0:
     .long 0
     .long 5
     .long op1f_card_analogbeast_ask_0_sounds
+    .long 30
+    .long op1f_card_analogbeast_ask_0_more
 .size op1f_card_analogbeast_ask_0, .-op1f_card_analogbeast_ask_0
+.global op1f_card_analogbeast_ask_0_more
+.type op1f_card_analogbeast_ask_0_more, STT_OBJECT
+op1f_card_analogbeast_ask_0_more:
+    .ascii "osc1 wave"
+    .fill 7, 1, 0
+    .long 0
+    .long 4
+    .long 0
+    .ascii "osc2 wave"
+    .fill 7, 1, 0
+    .long 0
+    .long 2
+    .long 0
+    .ascii "osc2 mod"
+    .fill 8, 1, 0
+    .long 0
+    .long 3
+    .long 0
+    .ascii "osc1 ctrl2"
+    .fill 6, 1, 0
+    .long 0
+    .long 127
+    .long 0
+    .ascii "osc2 tune"
+    .fill 7, 1, 0
+    .long -63
+    .long 63
+    .long 0
+    .ascii "filter type"
+    .fill 5, 1, 0
+    .long 0
+    .long 9
+    .long 0
+    .ascii "key track"
+    .fill 7, 1, 0
+    .long -63
+    .long 63
+    .long 32
+    .ascii "eg int"
+    .fill 10, 1, 0
+    .long -63
+    .long 63
+    .long 0
+    .ascii "dist"
+    .fill 12, 1, 0
+    .long 0
+    .long 1
+    .long 0
+    .ascii "filter attack"
+    .fill 3, 1, 0
+    .long 0
+    .long 127
+    .long 0
+    .ascii "filter decay"
+    .fill 4, 1, 0
+    .long 0
+    .long 127
+    .long 64
+    .ascii "filter sustain"
+    .fill 2, 1, 0
+    .long 0
+    .long 127
+    .long 64
+    .ascii "filter release"
+    .fill 2, 1, 0
+    .long 0
+    .long 127
+    .long 50
+    .ascii "brute factor"
+    .fill 4, 1, 0
+    .long 0
+    .long 100
+    .long 0
+    .ascii "sub level"
+    .fill 7, 1, 0
+    .long 0
+    .long 100
+    .long 0
+    .ascii "sub oct"
+    .fill 9, 1, 0
+    .long 1
+    .long 2
+    .long 1
+    .ascii "overtones"
+    .fill 7, 1, 0
+    .long 0
+    .long 100
+    .long 0
+    .ascii "harmonic"
+    .fill 8, 1, 0
+    .long 2
+    .long 5
+    .long 2
+    .ascii "glide time"
+    .fill 6, 1, 0
+    .long 0
+    .long 127
+    .long 0
+    .ascii "glide mode"
+    .fill 6, 1, 0
+    .long 0
+    .long 1
+    .long 0
+    .ascii "unison"
+    .fill 10, 1, 0
+    .long 0
+    .long 2
+    .long 0
+    .ascii "detune"
+    .fill 10, 1, 0
+    .long 0
+    .long 100
+    .long 15
+    .ascii "mod 1 src"
+    .fill 7, 1, 0
+    .long 0
+    .long 2
+    .long 0
+    .ascii "mod 1 dest"
+    .fill 6, 1, 0
+    .long 0
+    .long 3
+    .long 0
+    .ascii "mod 1 amt"
+    .fill 7, 1, 0
+    .long -63
+    .long 63
+    .long 0
+    .ascii "mod 2 src"
+    .fill 7, 1, 0
+    .long 0
+    .long 2
+    .long 0
+    .ascii "mod 2 dest"
+    .fill 6, 1, 0
+    .long 0
+    .long 3
+    .long 0
+    .ascii "mod 2 amt"
+    .fill 7, 1, 0
+    .long -63
+    .long 63
+    .long 0
+    .ascii "lfo rate"
+    .fill 8, 1, 0
+    .long 0
+    .long 127
+    .long 6
+    .ascii "lfo shape"
+    .fill 7, 1, 0
+    .long 0
+    .long 2
+    .long 0
+.size op1f_card_analogbeast_ask_0_more, .-op1f_card_analogbeast_ask_0_more
 .global op1f_card_analogbeast_ask_0_sounds
 .type op1f_card_analogbeast_ask_0_sounds, STT_OBJECT
 op1f_card_analogbeast_ask_0_sounds:
