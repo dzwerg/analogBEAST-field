@@ -1,44 +1,63 @@
-# ANALOGBEAST FIELD v1.4
+# ANALOGBEAST FIELD v1.4.0
 
-Synthesizer für den **OP-1 Field mit OS 1.7.3 und open-field ab Base 65**. Der Build wurde mit Base 88 geprüft. Der Maintainer hat v1.4 am eigenen OP-1 Field einem praktischen Stresstest unterzogen und konnte die frühere Schutzabschaltung „SOUND BUDGET FULL“ nicht mehr reproduzieren. Weitere systematische Gerätetests bleiben dokumentiert.
+A two-oscillator synthesizer for **OP-1 Field OS 1.7.3 with open-field Base 65 or later**. Shape a sound across five pages, try one of five factory patches or generate a new starting point with HELP and the blue encoder.
 
-[Pack herunterladen](analogbeast.pack?raw=true) · [Messwerte, Build und Gerätetest](TEST-REPORT.md) · [Wobble-Testpreset](tests/ab14_wobble_test.json)
+**[Download analogbeast.pack](https://github.com/dzwerg/analogBEAST-field/releases/download/v1.4.0/analogbeast.pack)** · [Installation and checksum](INSTALL.md) · [Release notes](https://github.com/dzwerg/analogBEAST-field/releases/tag/v1.4.0) · [Changelog](CHANGELOG.md)
 
-Das Pack trägt die Versionsnummer 140 und enthält die fünf bisherigen Werkssounds. Vor dem Update eigene Sounds und Slots sichern. Das Pack lässt sich über den Pack-Bereich des [open-field-Installers](https://lap0573.github.io/open-field/) einspielen. Der Installer benötigt die Datei `analogbeast.pack`. Eine ältere Base als 65 überspringt dieses Pack wegen der benötigten `more`-API.
+**ANALOGBEAST WEB** · The free online sound designer and preset editor is planned for public access. The [WEB repository](https://github.com/dzwerg/analogBEAST-WEB) currently requires access. [Exchange presets in both directions](#exchange-presets-with-web).
+<!-- When the public WEB editor goes live, link its verified URL in the bold heading above. -->
 
-## Bedienung
+## What's new
 
-**Orange drücken** wechselt zur nächsten Seite, **SHIFT + Orange drücken** zur vorherigen. Beim Drehen zeigt ein Popup Funktion und eingestellten Wert für 1,5 Sekunden. Die vier Spalten zeigen die gehörten Werte einschließlich LFO-Bewegung. **HELP** öffnet und schließt die Hilfe zur aktuellen Seite.
+Version 140 keeps the original sound, all 10 filter modes and all 43 parameters. In six-voice host benchmarks, the optimized DSP used up to 29.2% less CPU time than v1.3. All 61,320 render blocks in the comparison matched bit for bit.
 
-**Zufallssound erzeugen** mit **HELP öffnen → blauen Encoder drücken**. Das ersetzt den aktuellen Bearbeitungsstand im Slot. Vorher ungesicherte Änderungen als eigenes Preset speichern. Der Zufallssound ist sofort editierbar und kann wie jeder andere Synth-Sound unter einem neuen Namen gespeichert werden. Es gibt keinen automatischen Schreibvorgang in die Preset-Bibliothek.
+The maintainer tested this pack on a real OP-1 Field and could no longer reproduce the earlier sound-budget shutdown during practical stress tests. Actual load depends on the patch, voices and other processing. The CPU figures come from a computer. [Test results and limits](TEST-REPORT.md)
 
-| Seite | Blau | Gelb | Grau | Orange |
+## Play and edit
+
+Press **orange** for the next page or **SHIFT + orange** for the previous one. Turn an encoder to see its function and set value for 1.5 seconds. The columns show the values you hear, including LFO movement. **HELP** toggles the guide for the current page.
+
+| Page | Blue | Yellow | Grey | Orange |
 | --- | --- | --- | --- | --- |
 | 1 Mix | OSC1 Level | OSC2 Level | OSC2 Semi | Noise Level |
-| 1 mit SHIFT | OSC1 CTRL1 | OSC1 CTRL2 | OSC2 Tune | Fold |
+| 1 + SHIFT | OSC1 CTRL1 | OSC1 CTRL2 | OSC2 Tune | Fold |
 | 2 Filter | Cutoff | Resonance | Key Track | EG Int |
-| 2 mit SHIFT | Filter Type | OSC1 Wave | OSC2 Mod | OSC2 Wave |
+| 2 + SHIFT | Filter Type | OSC1 Wave | OSC2 Mod | OSC2 Wave |
 | 3 Drive | Dist | Brute Factor | EG Reset | Fold |
-| 3 mit SHIFT | Filter Attack | Decay | Sustain | Release |
+| 3 + SHIFT | Filter Attack | Decay | Sustain | Release |
 | 4 Performance | Sub Level | Sub Oct | Overtones | Harmonic |
-| 4 mit SHIFT | Glide Time | Glide Mode | Unison | Detune |
+| 4 + SHIFT | Glide Time | Glide Mode | Unison | Detune |
 | 5 Modulation | Mod 1 Amount | Mod 1 Destination | Mod 2 Amount | Mod 2 Destination |
-| 5 mit SHIFT | Mod 1 Source | LFO Rate | Mod 2 Source | LFO Shape |
+| 5 + SHIFT | Mod 1 Source | LFO Rate | Mod 2 Source | LFO Shape |
 
-Auf Seite 1 schalten Druck auf Blau, Gelb und Grau die beiden Wellenformen und den OSC2-Modus um. Auf Seite 2 schaltet Blau die Filter durch. SHIFT kehrt die Richtung beim Drücken um. Auf Seite 3 startet Grau die Filterhüllkurve neu. Der zuvor freie orange Drehregler dieser Seite erreicht jetzt ebenfalls Fold. Die Transporttasten, LIFT und DROP bleiben für VL-1 OneKey frei.
+- **Mix** — Press blue or yellow to cycle OSC1 or OSC2 waveforms. Press grey to cycle OSC2 mode. Hold SHIFT to reverse direction.
+- **Filter** — Press blue to cycle filters or SHIFT + blue to go backwards. Choose LPF24, LPF12, BPF, HPF, MS20, Steiner LP/BP/HP or Ladder 24/12. Brute Factor affects the Steiner modes.
+- **Drive** — Press grey to restart the filter envelope. EG Reset is momentary. Orange also adjusts Fold here.
+- **Performance and modulation** — Internal unison is independent of the OP-1 play mode. PWM targets Pulse and Detune targets Supersaw. Transport, LIFT and DROP remain available for VL-1 OneKey.
 
-Die zehn Filter sind LPF24, LPF12, BPF, HPF, MS20, Steiner LP/BP/HP und Ladder 24/12. Brute Factor wirkt auf die Steiner-Filter. Die Matrixziele PWM und Detune wirken auf Pulse bzw. Supersaw. Die interne Unison-Schichtung ist vom Spielmodus des OP-1 unabhängig.
+## Generate a sound
 
-## Sounds und WEB
+Save any edits you want to keep. Open **HELP**, then **press blue**. The musical randomizer replaces the working sound in the current slot. It keeps OSC1 audible, starts cutoff at 45 or higher and limits noise and glide. The OP-1 amp envelope and volume stay as they were. Check the amp page if the result is too short or quiet.
 
-Die 43 Werte umfassen acht native Regler, 30 weitere Engine-Werte und fünf Einstellungen des OP-1 für Amp-ADSR und Lautstärke. EG Reset ist ein Taster. Der Randomizer übernimmt die Verteilung aus [ANALOGBEAST WEB](https://github.com/dzwerg/analogBEAST-WEB/tree/67f6952bd9039fe4752fa7f206e731aac8e0f1da) für die Engine. OSC1 bleibt gut hörbar, Cutoff startet ab 45, Noise und Glide werden reduziert. Danach sind alle Bereiche frei editierbar. Der OP-1 verwaltet die Amp-Werte selbst. Sie bleiben beim Würfeln unverändert, weil die öffentliche Engine-API sie nicht setzen kann. Bei sehr leisem oder kurzem Klang auch die Amp-Seite prüfen.
+Edit the result freely. To keep it, wait for **WEB SYNC PENDING** to clear and save a new synth preset on the OP-1. Generating a sound never writes it to the library automatically.
 
-Für WEB ein natives FIELD-Preset als JSON oder unterstützte AIFF-C-Datei importieren. Aus WEB als FIELD-Preset exportieren. WEB-Bankdateien sind für die Sicherung in WEB bestimmt. Das Gerät behält den Engine-Namen `analogbeast`. v1.3 und WEB verwenden weiter `abfield_extra`. Der [Testbericht](TEST-REPORT.md) erklärt die Priorität bei widersprüchlichen Feldern und die Grenzen beim Import.
+## Save and recall presets
 
-**WEB SYNC PENDING** bedeutet, dass die Kompatibilitätskopie noch nicht geschrieben wurde. Vor dem Speichern warten, bis der Hinweis verschwindet. Bei **UNKNOWN PRESET - READ ONLY** die Originaldatei sichern und auf ein unbekanntes Format prüfen. Die Engine bearbeitet dieses Preset nicht. Bei **EDIT FAILED** den Slot und den zuletzt geänderten Wert prüfen.
+The OP-1 stores eight native controls and 30 additional engine values through open-field's `more` API. Amp ADSR and volume account for the other five parameters. Save and reload a named preset using the normal synth workflow. Existing v1.3 sounds still load under the engine name `analogbeast`.
 
-## Entwicklung
+- **WEB SYNC PENDING** — Wait before saving. The compatibility copy is still being updated.
+- **UNKNOWN PRESET - READ ONLY** — Back up the original. Editing is disabled for an unrecognized format.
+- **EDIT FAILED** — Check the selected slot and the last value you changed.
 
-Mit einem separat eingerichteten [open-field](https://github.com/LaP0573/open-field)-SDK im Nachbarordner den Befehl `python3 -I build.py ../open-field` ausführen. Der [Testbericht](TEST-REPORT.md) nennt die exakten Revisionen, Tools und Testbefehle. Die älteren Upgrade-Skripte im Repository sind historische Zwischenstände und werden für v1.4 nicht benötigt.
+## Exchange presets with WEB
 
-Unabhängiges Community-Projekt von dzwerg, ohne Verbindung zu Teenage Engineering. Quellcode unter [GPL-3.0-only](LICENSE). open-field und die Blackfin-Toolchain sind separate Build-Abhängigkeiten. Das Pack enthält keine OP-1-Firmware. Packs führen Code auf dem Gerät aus. Nur aus vertrauenswürdigen Quellen installieren.
+1. **FIELD → WEB** — Save a named sound after sync finishes. Transfer a copy to your computer via MTP. Import the native FIELD JSON or supported AIFF-C preset in WEB.
+2. **WEB → FIELD** — Edit the sound and export a **FIELD preset**. Use a new filename, transfer it back to the device's synth library and recall it on the OP-1. Keep WEB banks for WEB backups.
+
+Use the latest compatible Base for disk imports so extra fields survive. Use JSON if AIFF-C metadata exceeds 1,023 bytes. See [preset compatibility](TEST-REPORT.md#preset-compatibility) for the handling of legacy data.
+
+## Development
+
+For the released binary, use the download above. Developers can run `python3 -I build.py ../open-field` with a configured sibling [open-field SDK](https://github.com/LaP0573/open-field). See [reproduction steps](TEST-REPORT.md#reproduction), the [wobble test preset](tests/ab14_wobble_test.json) and [catalog procedure](CATALOG-SUBMISSION.md). The older patch scripts are historical.
+
+Independent community project by dzwerg, unaffiliated with Teenage Engineering. Source licensed under [GPL-3.0-only](LICENSE). The pack contains no OP-1 firmware. Packs execute native code on the device. Install only from authors you trust.

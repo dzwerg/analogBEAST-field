@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "version": 140,
+      "items": [
+        "ANALOGBEAST FIELD v1.4.0 requires OS 1.7.3 and open-field Base 65 or later.",
+        "Play with optimized DSP, the same 10 filter modes and all 43 parameters.",
+        "Save extended settings in native presets, load v1.3 sounds and exchange FIELD presets with WEB.",
+        "Open HELP and press blue for a new sound. Save edits first, as this replaces the current slot's working sound.",
+        "Turn a knob for a value popup. Press orange to move through five pages and HELP for page tips."
+      ]
+    },
+    {
+      "version": 100,
+      "items": [
+        "Two oscillators, three editing pages and five factory sounds."
+      ]
+    }
+  ]
+}
