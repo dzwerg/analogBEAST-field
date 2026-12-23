@@ -1,7 +1,7 @@
 {
-  "about": "analogBEAST-field 1.0.0: standalone synthesizer for OP-1 Field / open-field, with seven fixed two-line labels and five factory sounds.",
+  "about": "analogBEAST FIELD v1.4 experimental, open-field base 65+. Native more, WEB exchange, randomizer and DSP updates.",
   "name": "analogbeast",
-  "version": 100,
+  "version": 140,
   "interface": 1,
   "build": "build_r6e_analogbeast",
   "sources": [
@@ -25,7 +25,7 @@
         "name": "analogbeast",
         "stereo": false,
         "cycles": 40000,
-        "voice_bytes": 44,
+        "voice_bytes": 96,
         "voice_align": 4,
         "render": "abfield_render",
         "reset": null,
@@ -100,6 +100,188 @@
           {
             "name": "ab_noisy_keys",
             "file": "ab_noisy_keys.json"
+          }
+        ],
+        "more": [
+          {
+            "name": "osc1 wave",
+            "low": 0,
+            "high": 4,
+            "start": 0
+          },
+          {
+            "name": "osc2 wave",
+            "low": 0,
+            "high": 2,
+            "start": 0
+          },
+          {
+            "name": "osc2 mod",
+            "low": 0,
+            "high": 3,
+            "start": 0
+          },
+          {
+            "name": "osc1 ctrl2",
+            "low": 0,
+            "high": 127,
+            "start": 0
+          },
+          {
+            "name": "osc2 tune",
+            "low": -63,
+            "high": 63,
+            "start": 0
+          },
+          {
+            "name": "filter type",
+            "low": 0,
+            "high": 9,
+            "start": 0
+          },
+          {
+            "name": "key track",
+            "low": -63,
+            "high": 63,
+            "start": 32
+          },
+          {
+            "name": "eg int",
+            "low": -63,
+            "high": 63,
+            "start": 0
+          },
+          {
+            "name": "dist",
+            "low": 0,
+            "high": 1,
+            "start": 0
+          },
+          {
+            "name": "filter attack",
+            "low": 0,
+            "high": 127,
+            "start": 0
+          },
+          {
+            "name": "filter decay",
+            "low": 0,
+            "high": 127,
+            "start": 64
+          },
+          {
+            "name": "filter sustain",
+            "low": 0,
+            "high": 127,
+            "start": 64
+          },
+          {
+            "name": "filter release",
+            "low": 0,
+            "high": 127,
+            "start": 50
+          },
+          {
+            "name": "brute factor",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "sub level",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "sub oct",
+            "low": 1,
+            "high": 2,
+            "start": 1
+          },
+          {
+            "name": "overtones",
+            "low": 0,
+            "high": 100,
+            "start": 0
+          },
+          {
+            "name": "harmonic",
+            "low": 2,
+            "high": 5,
+            "start": 2
+          },
+          {
+            "name": "glide time",
+            "low": 0,
+            "high": 127,
+            "start": 0
+          },
+          {
+            "name": "glide mode",
+            "low": 0,
+            "high": 1,
+            "start": 0
+          },
+          {
+            "name": "unison",
+            "low": 0,
+            "high": 2,
+            "start": 0
+          },
+          {
+            "name": "detune",
+            "low": 0,
+            "high": 100,
+            "start": 15
+          },
+          {
+            "name": "mod 1 src",
+            "low": 0,
+            "high": 2,
+            "start": 0
+          },
+          {
+            "name": "mod 1 dest",
+            "low": 0,
+            "high": 3,
+            "start": 0
+          },
+          {
+            "name": "mod 1 amt",
+            "low": -63,
+            "high": 63,
+            "start": 0
+          },
+          {
+            "name": "mod 2 src",
+            "low": 0,
+            "high": 2,
+            "start": 0
+          },
+          {
+            "name": "mod 2 dest",
+            "low": 0,
+            "high": 3,
+            "start": 0
+          },
+          {
+            "name": "mod 2 amt",
+            "low": -63,
+            "high": 63,
+            "start": 0
+          },
+          {
+            "name": "lfo rate",
+            "low": 0,
+            "high": 127,
+            "start": 6
+          },
+          {
+            "name": "lfo shape",
+            "low": 0,
+            "high": 2,
+            "start": 0
           }
         ]
       },

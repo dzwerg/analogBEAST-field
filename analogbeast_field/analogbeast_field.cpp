@@ -1,4 +1,4 @@
-// analogBEAST-field 0.3.14 - 0.3.8 four-column UI, five push choices on SHIFT+TURN, 0.3.12 DSP fixes / OP-1 Field 1.7.3
+// analogBEAST FIELD v1.4, OP-1 Field 1.7.3, open-field base 65+
 // Source implementation, fixed-point, six-voice level 10 engine.
 // The analogue filter models are approximations, NOT bit-identical GOLANA filters.
 #include "build_r6e_card.h"
@@ -8,17 +8,20 @@ extern "C" const Op1fCard op1f_card_analogbeast OP1F_NAMED("op1f_card_analogbeas
 enum { ASK_ENGINE=0, ASK_KEEPS=1, FRAMES=128, VOICES=6, SLOTS=8, INPUT_BYTES=36, FRAME_BYTES=40, BLOCK_BYTES=52 };
 // Native indices are fixed for the OP-1 LFO and saved synth knobs.
 enum { CUT, RES, CTRL1, FOLD, MIX1, MIX2, MIXN, SEMI, NATIVE_COUNT };
-// Extra state is kept alongside synth presets by open-field's level-7 keeps ask.
-enum { W1, W2, MOD2, CTRL2, TUNE2, FTYPE, KEYTR, EGINT, DIST, FATT, FDEC, FSUS, FREL, EGRESET, EXTRA_COUNT };
-static const int INIT[EXTRA_COUNT]={0,0,0,0,0,0,32,0,0,0,64,64,50,0};
-static const int MINEX[EXTRA_COUNT]={0,0,0,0,-63,0,-63,-63,0,0,0,0,0,0};
-static const int MAXEX[EXTRA_COUNT]={3,2,3,127,63,4,63,63,1,127,127,127,127,1};
-static volatile int extras[SLOTS][EXTRA_COUNT];
-static volatile u32 known[SLOTS], load_pending[SLOTS], dirty[SLOTS];
-static volatile u32 current_slot=0,shown_flags=0,ui_page=0,help_open=0;
-static volatile u32 reset_generation[SLOTS]; // momentary EG RESET, not saved
-static volatile int turns[3][2][4], clicks[3][2][4];
-static u32 stood=0;
+// Consecutive native more indices. Legacy element 13 is a momentary action.
+enum { W1, W2, MOD2, CTRL2, TUNE2, FTYPE, KEYTR, EGINT, DIST, FATT, FDEC, FSUS, FREL, BRUTE_FACTOR,
+    SUB_LEVEL, SUB_OCT, OVERTONE_LEVEL, OVERTONE_HARM,
+    GLIDE_TIME, GLIDE_MODE, UNISON_MODE, UNISON_DETUNE,
+    MOD1_SOURCE, MOD1_DEST, MOD1_DEPTH, MOD2_SOURCE, MOD2_DEST, MOD2_DEPTH,
+    LFO_RATE, LFO_SHAPE, EXTRA_COUNT, EGRESET=EXTRA_COUNT };
+static const int INIT[EXTRA_COUNT]={0,0,0,0,0,0,32,0,0,0,64,64,50,0,0,1,0,2,0,0,0,15,0,0,0,0,0,0,6,0};
+static const int MINEX[EXTRA_COUNT]={0,0,0,0,-63,0,-63,-63,0,0,0,0,0,0,0,1,0,2,0,0,0,0,0,0,-63,0,0,-63,0,0};
+static const int MAXEX[EXTRA_COUNT]={4,2,3,127,63,9,63,63,1,127,127,127,127,100,100,2,100,5,127,1,2,100,2,3,63,2,3,63,127,2};
+static const Op1fCard* const card=&op1f_card_analogbeast;
+static volatile u32 current_slot,shown_flags,ui_page,help_open;
+static volatile u32 reset_generation[SLOTS];
+static u32 stood;
+static u32 last_pitch[SLOTS];
 
 static int clamp(int x,int a,int b){return x<a?a:x>b?b:x;}
 static int abs_i(int a){return a<0?-a:a;}
@@ -47,9 +50,12 @@ struct Voice {
     u32 p1,p2,nseed,l1phase;
     int lp,bp,lp2,bp2,eg,eg_stage;
     u32 started;
+    int ld1,ld2,ld3,ld4,brute_feedback;
+    u32 supersaw_p[4]; // four additional detuned saw phases, main p1 is saw five
+    u32 sub_phase,unison_lo,unison_hi,glide_step;
 };
-static_assert(sizeof(Voice)==44,"per-voice RAM");
-static int filter_one(int x,int g,int damp,int *lp,int *bp,int tap){
+static_assert(sizeof(Voice)==96,"per-voice RAM");
+static inline __attribute__((always_inline)) int filter_one(int x,int g,int damp,int *lp,int *bp,int tap){
     // Bounded digital state-variable filter, Q15 coefficient and signals.
     int hp=sat16(x-*lp-qmul(damp,*bp));
     int b=sat16(*bp+qmul(g,hp));
@@ -57,103 +63,24 @@ static int filter_one(int x,int g,int damp,int *lp,int *bp,int tap){
     *bp=b;*lp=l;
     return tap==1?b:tap==2?hp:l;
 }
-static int folded(int x,int amount){
-    if(!amount)return x;
-    int gain=4096+amount*240; // 1..~8.4 in Q12
-    int v=(x*(gain>>4))>>8;
-    int pos=(int)((u32)(v+32768)&0x1ffffu);
-    return sat16(pos<65536?pos-32768:98303-pos);
+// Stable fixed-point four-stage lowpass. Q15 gain, all intermediate states bounded.
+static inline __attribute__((always_inline)) int ladder_pole(int x,int* z,int g){
+    int delta=qmul(g,x-*z);
+    // 0 < g < 32768, so this step always stays between *z and x.
+    *z+=delta;
+    return *z;
 }
-static int soft(int x){
-    x=clamp(x,-49152,49151);
-    if(x>16384)x=16384+((x-16384)>>2);
-    if(x< -16384)x=-16384+((x+16384)>>2);
-    return sat16(x);
+static inline int folded(int x,int gain){
+    int pos=((x*gain>>8)+32768)&0x1ffff;
+    return pos<65536?pos-32768:98303-pos;
+}
+static inline __attribute__((always_inline)) int soft(int x){
+    // Linear centre and quarter-slope shoulders without sign branches.
+    int centre=clamp(x,-16384,16384);
+    return centre+(clamp(x-centre,-32768,32767)>>2);
 }
 
-extern "C" void abfield_render(const Op1fVoiceBlock* b) OP1F_NAMED("abfield_render");
-extern "C" void abfield_render(const Op1fVoiceBlock* b){
-    int* out=b->out;
-    if(b->bytes<BLOCK_BYTES || !b->state || !b->values){for(u32 i=0;i<FRAMES;++i)out[i]=0;return;}
-    Voice* v=(Voice*)b->state;
-    u32 slot=b->slot<SLOTS?b->slot:0;
-    const int* p=b->values;
-    int e[EXTRA_COUNT];for(int j=0;j<EXTRA_COUNT;++j)e[j]=extras[slot][j];
-    if(b->events&(u32)OP1F_VOICE_FRESH){
-        v->p1=v->p2=v->l1phase=0;v->nseed=0x9e3779b9u^(b->voice*0x01010101u);
-        v->lp=v->bp=v->lp2=v->bp2=v->eg=v->eg_stage=0;v->started=0;
-    }
-    if(b->events&(u32)OP1F_VOICE_BEGINS){
-        v->started=(reset_generation[slot]<<1)|1u;v->p1=v->p2=0;
-        v->eg_stage=1;
-    }
-    if(b->events&(u32)OP1F_VOICE_ENDS)v->eg_stage=3;
-    if(!v->started){for(u32 i=0;i<FRAMES;++i)out[i]=0;return;}
-    u32 generation=reset_generation[slot]&0x7fffffffu;
-    if((v->started>>1)!=generation){
-        v->eg=0;v->eg_stage=1;v->lp=v->bp=v->lp2=v->bp2=0;
-        v->started=(generation<<1)|1u;
-    }
-    int ctrl=clamp(p[CTRL1],0,100),level1=clamp(p[MIX1],0,100),level2=clamp(p[MIX2],0,100),leveln=clamp(p[MIXN],0,100);
-    int semi=clamp(p[SEMI],-24,24),w1=e[W1],w2=e[W2],mod=e[MOD2],type=e[FTYPE];
-    u32 step1=b->step,step2=tuned(step1,semi,e[TUNE2]);
-    int cutoff=clamp(p[CUT]+(((int)(b->step>>21)-10)*e[KEYTR]>>5),0,127);
-    // cutoff Q15 SVF coefficient: low frequencies small, high frequencies moderate.
-    int baseg=60+((cutoff*cutoff)>>1); // [60, 8124]
-    int damping=clamp(31000-p[RES]*287,1800,31000);
-    int amt=e[EGINT];
-    int atkShift=4+(e[FATT]>>4),decShift=6+(e[FDEC]>>4),relShift=6+(e[FREL]>>4);
-    if(atkShift>20)atkShift=20;
-    if(decShift>20)decShift=20;
-    if(relShift>20)relShift=20;
-    const int sust=(e[FSUS]*32767)>>7;
-    u32 ph1=v->p1,ph2=v->p2,ns=v->nseed,lphase=v->l1phase;
-    int lp=v->lp,bp=v->bp,lp2=v->lp2,bp2=v->bp2,eg=v->eg,stage=v->eg_stage;
-    const u32 width=0x80000000u-(u32)ctrl*0x011f5c28u;
-    for(u32 i=0;i<FRAMES;++i){
-        if(stage==1){eg+=(32767-eg)>>atkShift;if(eg>=32500){eg=32767;stage=2;}}
-        else if(stage==2){eg+=(sust-eg)>>decShift;}
-        else if(stage==3){eg-=eg>>relShift;if(eg<4){eg=0;stage=0;}}
-        // For EG intensity 0 the coefficient is block-constant: do not
-        // recompute cutoff, clamp or square it for every audio sample.
-        int fcut=cutoff, g=baseg;
-        if(amt){fcut=clamp(cutoff+((eg*amt)>>15),0,127);
-            if(fcut!=cutoff)g=60+((fcut*fcut)>>1);}
-        int a=0,bb=0;
-        switch(w1){
-            case 1:a=pulse(ph1,width);break;
-            case 2:a=tri(ph1);if(ctrl)a=folded(a,ctrl);break;
-            case 3:a=sine(ph1);break;
-            default:a=saw(ph1);if(ctrl){int hi=saw(ph1<<1);a=sat16(a+(((hi-a)*(ctrl*327))>>15));}break;
-        }
-        // OSC2 need not be evaluated if it cannot reach either mixer or
-        // OSC1 phase modulation; its phase is still advanced below.
-        if(level2 || (w1==3 && ctrl))
-            switch(w2){case 1:bb=pulse(ph2,0x80000000u);break;case 2:bb=tri(ph2);break;default:bb=saw(ph2);break;}
-        // OSC1 CTRL2 is slow vibrato for every waveform (0.3.12 DSP fix).
-        if(w1==3 && ctrl){a=sine(ph1+(u32)(bb*ctrl*128));}
-        if(mod==1||mod==3)bb=qmul(a,bb);
-        // Keep RNG state advancing, but skip noise mixing when its level is zero.
-        u32 rand=noise32(&ns);
-        int n=leveln?((int)(rand>>16)-32768):0;
-        int m=sat16(((a*level1)>>7)+((bb*level2)>>7)+((n*leveln)>>7));
-        m>>=1; // preserve headroom for the three sources
-        m=folded(m,clamp(p[FOLD],0,100));
-        if(type==4)m=soft(m<<1);
-        int y=filter_one(m,g,damping,&lp,&bp,type==2?1:type==3?2:0);
-        if(type==0)y=filter_one(y,g,26000,&lp2,&bp2,0); // 24dB LP
-        if(fcut>=127 && (type==0 || type==1))y=m; // completely open LP filter
-        if(e[DIST])y=soft(y<<2);
-        out[i]=(int)((u32)sat16(y)<<16);
-        int vibrato=(sine(lphase)*e[CTRL2])>>15;
-        int pitch_offset=((int)(step1>>9)*vibrato)>>4;
-        u32 prior=ph1;ph1+=step1+(u32)pitch_offset;ph2+=step2;
-        if((mod==2||mod==3)&&ph1<prior)ph2=0;
-        lphase+=0x00009600u;
-    }
-    v->p1=ph1;v->p2=ph2;v->nseed=ns;v->l1phase=lphase;
-    v->lp=lp;v->bp=bp;v->lp2=lp2;v->bp2=bp2;v->eg=eg;v->eg_stage=stage;
-}
+#include "dsp.h"
 
 static void int_text(char* dst,int x){
     int i=0;if(x<0){dst[i++]='-';x=-x;}
@@ -162,69 +89,12 @@ static void int_text(char* dst,int x){
     while(n){dst[i++]=rev[--n];}
     dst[i]=0;
 }
-static int json_number(const char** pp,int* output){
-    const char* p=*pp;while(*p==' '||*p=='\t')++p;
-    int sign=1;if(*p=='-'){sign=-1;++p;}
-    if(*p<'0'||*p>'9')return 0;
-    int n=0;while(*p>='0'&&*p<='9'){n=n*10+(*p-'0');++p;if(n>99999)return 0;}
-    *pp=p;*output=n*sign;return 1;
-}
-static int parse_extra(const char* txt,int* values){
-    if(*txt!='[')return 0;
-    ++txt;
-    for(int i=0;i<EXTRA_COUNT;++i){
-        int n;if(!json_number(&txt,&n))return 0;
-        values[i]=clamp(n,MINEX[i],MAXEX[i]);
-        if(i<EXTRA_COUNT-1){if(*txt!=',')return 0;++txt;}
-    }
-    return *txt==']';
-}
-static void put(char* buf,int* pos,const char* s){while(*s && *pos<190)buf[(*pos)++]=*s++;buf[*pos]=0;}
-static void extra_json(unsigned slot,char* buf){
-    int at=0;put(buf,&at,"[");
-    for(int i=0;i<EXTRA_COUNT;++i){char val[16];int_text(val,extras[slot][i]);put(buf,&at,val);if(i<EXTRA_COUNT-1)put(buf,&at,",");}
-    put(buf,&at,"]");
-}
-extern "C" void abfield_changed(unsigned where,unsigned which,unsigned how) OP1F_NAMED("abfield_changed");
-extern "C" void abfield_changed(unsigned where,unsigned which,unsigned how){
-    if(where==(u32)OP1F_KEEP_SYNTH && which<SLOTS && (how==(u32)OP1F_KEPT_LOADED || how==(u32)OP1F_KEPT_START || how==(u32)OP1F_KEPT_DROPPED))load_pending[which]=1;
-}
-static void load_extra(unsigned slot){
-    char buf[192];int tmp[EXTRA_COUNT];
-    int n=op1f_value_get(&op1f_card_analogbeast,OP1F_KEEP_SYNTH,slot,"abfield_extra",buf,sizeof(buf));
-    if(n==OP1F_NOT_NOW)return;
-    for(int j=0;j<EXTRA_COUNT;++j)tmp[j]=INIT[j];
-    if(n>=0){buf[sizeof(buf)-1]=0;if(!parse_extra(buf,tmp))for(int j=0;j<EXTRA_COUNT;++j)tmp[j]=INIT[j];}
-    tmp[EGRESET]=0; // legacy stored toggle is ignored
-    for(int j=0;j<EXTRA_COUNT;++j)extras[slot][j]=tmp[j];
-    known[slot]=1;load_pending[slot]=0;dirty[slot]=0;
-}
 static const int NMIN[NATIVE_COUNT]={0,0,0,0,0,0,0,-24};
 static const int NMAX[NATIVE_COUNT]={127,100,100,100,100,100,100,24};
-static void change_value(unsigned slot,int id,int delta){
-    if(id<0 || !delta)return;
-    // Five discrete choices moved from press to SHIFT+TURN. Wrap in both directions.
-    if(id==NATIVE_COUNT+W1 || id==NATIVE_COUNT+W2 ||
-       id==NATIVE_COUNT+MOD2 || id==NATIVE_COUNT+FTYPE || id==NATIVE_COUNT+DIST){
-        int j=id-NATIVE_COUNT,range=MAXEX[j]-MINEX[j]+1;
-        int next=extras[slot][j]-MINEX[j];
-        while(delta>0){next=(next+1==range)?0:next+1;--delta;}
-        while(delta<0){next=(next==0)?range-1:next-1;++delta;}
-        extras[slot][j]=MINEX[j]+next;dirty[slot]=1;
-        return;
-    }
-    if(id<NATIVE_COUNT){
-        int value=0;
-        if(op1f_param_get(&op1f_card_analogbeast,ASK_ENGINE,slot,(unsigned)id,&value)==0)
-            op1f_param_set(&op1f_card_analogbeast,ASK_ENGINE,slot,(unsigned)id,clamp(value+delta,NMIN[id],NMAX[id]));
-    }else{
-        int j=id-NATIVE_COUNT;
-        if(j>=EXTRA_COUNT)return;
-        extras[slot][j]=clamp(extras[slot][j]+delta,MINEX[j],MAXEX[j]);dirty[slot]=1;
-    }
-}
+#include "presets.h"
+
 static int control(int page,int shifted,int knob){
-    // non-native extra index is offset by 8.
+    // The more values follow the eight native knob IDs.
     if(page==0){
         static const int plain[4]={MIX1,MIX2,SEMI,MIXN};
         static const int sh[4]={CTRL1,NATIVE_COUNT+CTRL2,NATIVE_COUNT+TUNE2,FOLD};
@@ -235,8 +105,18 @@ static int control(int page,int shifted,int knob){
         static const int sh[4]={NATIVE_COUNT+FTYPE,NATIVE_COUNT+W1,NATIVE_COUNT+MOD2,NATIVE_COUNT+W2};
         return shifted?sh[knob]:plain[knob];
     }
+    if(page==3){
+        static const int plain[4]={NATIVE_COUNT+SUB_LEVEL,NATIVE_COUNT+SUB_OCT,NATIVE_COUNT+OVERTONE_LEVEL,NATIVE_COUNT+OVERTONE_HARM};
+        static const int sh[4]={NATIVE_COUNT+GLIDE_TIME,NATIVE_COUNT+GLIDE_MODE,NATIVE_COUNT+UNISON_MODE,NATIVE_COUNT+UNISON_DETUNE};
+        return shifted?sh[knob]:plain[knob];
+    }
+    if(page==4){
+        static const int plain[4]={NATIVE_COUNT+MOD1_DEPTH,NATIVE_COUNT+MOD1_DEST,NATIVE_COUNT+MOD2_DEPTH,NATIVE_COUNT+MOD2_DEST};
+        static const int sh[4]={NATIVE_COUNT+MOD1_SOURCE,NATIVE_COUNT+LFO_RATE,NATIVE_COUNT+MOD2_SOURCE,NATIVE_COUNT+LFO_SHAPE};
+        return shifted?sh[knob]:plain[knob];
+    }
     static const int adsr[4]={NATIVE_COUNT+FATT,NATIVE_COUNT+FDEC,NATIVE_COUNT+FSUS,NATIVE_COUNT+FREL};
-    static const int plain[4]={NATIVE_COUNT+DIST,-1,NATIVE_COUNT+EGRESET,-1};
+    static const int plain[4]={NATIVE_COUNT+DIST,NATIVE_COUNT+BRUTE_FACTOR,NATIVE_COUNT+EGRESET,FOLD};
     return shifted?adsr[knob]:plain[knob];
 }
 static int clicked(int page,int knob){
@@ -249,67 +129,19 @@ static int clicked(int page,int knob){
     if(page==2 && knob==2)return NATIVE_COUNT+EGRESET;
     return -1;
 }
-extern "C" int abfield_input(const Op1fInput* e) OP1F_NAMED("abfield_input");
-extern "C" int abfield_input(const Op1fInput* e){
-    if(e->bytes<INPUT_BYTES || !e->mine)return 0;
-    int shift=e->shift?1:0;
-    if(e->key==0 && (e->what==(u32)OP1F_DOWN || e->what==(u32)OP1F_DOWN_SHIFT)) { help_open^=1u; return 1; }
-    if(e->key==0 && e->what==(u32)OP1F_UP) return 1;
-    if(e->what==(u32)OP1F_TURN && e->key<4){
-        turns[ui_page][shift][e->key]+=e->turn>>10;
-        return 1;
-    }
-    // 54..57 are the click events (on release); 61..64 are physical holds.
-    if(e->key>=54 && e->key<=57 && (e->what==(u32)OP1F_DOWN || e->what==(u32)OP1F_DOWN_SHIFT)){
-        clicks[ui_page][e->what==(u32)OP1F_DOWN_SHIFT][e->key-54]++;
-        return 1;
-    }
-    if(e->key>=54 && e->key<=57 && e->what==(u32)OP1F_UP)return 1;
-    return 0;
-}
-static void events(unsigned slot){
-    for(int page=0;page<3;++page)for(int shift=0;shift<2;++shift)for(int knob=0;knob<4;++knob){
-        int n=turns[page][shift][knob];turns[page][shift][knob]=0;
-        if(n){
-            int id=control(page,shift,knob);
-            if(id==NATIVE_COUNT+EGRESET){
-                // A turn in either direction produces a single momentary reset.
-                reset_generation[slot]=(reset_generation[slot]+1u)&0x7fffffffu;
-                extras[slot][EGRESET]=0;
-            }else change_value(slot,id,n);
-        }
-    }
-    for(int page=0;page<3;++page)for(int shift=0;shift<2;++shift)for(int knob=0;knob<4;++knob){
-        int n=clicks[page][shift][knob];clicks[page][shift][knob]=0;
-        while(n-->0){
-            int id=clicked(page,knob);
-            if(id==-2){u32 next=ui_page+(shift?2u:1u);if(next>=3u)next-=3u;ui_page=next;continue;}
-            if(id<0)continue;
-            if(id==NATIVE_COUNT+EGRESET){
-                reset_generation[slot]=(reset_generation[slot]+1u)&0x7fffffffu;
-                extras[slot][EGRESET]=0;
-                continue;
-            }
-            int j=id-NATIVE_COUNT,range=MAXEX[j]-MINEX[j]+1;
-            int v=extras[slot][j]-MINEX[j]+(shift?-1:1);
-            if(v<0)v+=range;
-            if(v>=range)v-=range;
-            extras[slot][j]=MINEX[j]+v;dirty[slot]=1;
-        }
-    }
-}
-// Display: 480x240, no top banner. Knobs left 2x2, click value cards right 2x2.
+#include "controls.h"
+
+// Display: four columns in the upper 224 pixels.
 // Physical knob colours: blue, ochre-yellow, light grey, orange.
 static const unsigned COLOR[4]={OP1F_COLOUR(91,177,245),OP1F_COLOUR(247,215,46),OP1F_COLOUR(232,234,236),OP1F_COLOUR(255,127,42)};
 static const unsigned DARK[4]={OP1F_COLOUR(10,34,70),OP1F_COLOUR(59,47,5),OP1F_COLOUR(46,48,50),OP1F_COLOUR(61,29,9)};
 static const unsigned BG=OP1F_COLOUR(2,4,6),WHITE=OP1F_COLOUR(247,248,249),MUTED=OP1F_COLOUR(102,113,122);
-static const char* const ROT[3][4]={{"OSC1 LEVEL","OSC2 LEVEL","OSC2 SEMI","NOISE LEVEL"},{"CUTOFF","RES","KEY TRACK","EG INT"},{"DIST","","EG RESET",""}};
-static const char* const SHROT[3][4]={{"OSC1 CTRL1","OSC1 CTRL2","OSC2 TUNE","FOLD"},{"FILTER TYPE","OSC1 WAVE","OSC2 MOD","OSC2 WAVE"},{"ATTACK","DECAY","SUSTAIN","RELEASE"}};
-static const char* const PRESSES[3][4]={{"","","","PAGE"},{"","","","PAGE"},{"","","EG RESET","PAGE"}};
-static const char* const NW1[4]={"SAW","PULSE","TRI","SINE"};
+static const char* const ROT[5][4]={{"OSC1 LEVEL","OSC2 LEVEL","OSC2 SEMI","NOISE LEVEL"},{"CUTOFF","RES","KEY TRACK","EG INT"},{"DIST","BRUTE FACTOR","EG RESET","FOLD"},{"SUB LEVEL","SUB OCT","OVERTONES","HARMONIC"},{"MOD 1 AMT","MOD 1 DEST","MOD 2 AMT","MOD 2 DEST"}};
+static const char* const SHROT[5][4]={{"OSC1 CTRL1","OSC1 CTRL2","OSC2 TUNE","FOLD"},{"FILTER TYPE","OSC1 WAVE","OSC2 MOD","OSC2 WAVE"},{"ATTACK","DECAY","SUSTAIN","RELEASE"},{"GLIDE TIME","GLIDE MODE","UNISON","DETUNE"},{"MOD 1 SRC","LFO RATE","MOD 2 SRC","LFO SHAPE"}};
+static const char* const NW1[5]={"SAW","PULSE","TRI","SINE","SUPERSAW"};
 static const char* const NW2[3]={"SAW","SQUARE","TRI"};
 static const char* const NMOD[4]={"OFF","RING","SYNC","BOTH"};
-static const char* const NFTYPE[5]={"LPF24","LPF12","BPF","HPF","MS20"};
+static const char* const NFTYPE[10]={"LPF24","LPF12","BPF","HPF","MS20","STEIN LP","STEIN BP","STEIN HP","LADDER24","LADDER12"};
 static int letters(const char* v){int n=0;while(v[n])++n;return n;}
 static const unsigned char FONT5X7[][7]={
     {0x00,0x00,0x00,0x00,0x00,0x00,0x00}, // ' '
@@ -407,7 +239,8 @@ static void column_label(void* c,int cx,int y,const char* label,unsigned color,b
 static int value_for(unsigned slot,int id){
     int val=0;if(id<0)return 0;
     if(id<NATIVE_COUNT){op1f_param_heard(&op1f_card_analogbeast,ASK_ENGINE,slot,(u32)id,&val);return val;}
-    return extras[slot][id-NATIVE_COUNT];
+    if(id<NATIVE_COUNT+EXTRA_COUNT)op1f_more_heard(card,0,slot,id-NATIVE_COUNT,&val);
+    return val;
 }
 static void rect_outline(void* c,int x,int y,int w,int h,unsigned col){
     op1f_paint_box(c,x,y,w,2,col);
@@ -425,6 +258,10 @@ static void draw_wave(void* c,int x,int y,int kind,int w,unsigned color){
         int ox=x+j*43;
         if(kind==0){ // saw
             line_ui(c,ox,y+33,ox+38,y+4,color);line_ui(c,ox+38,y+4,ox+38,y+33,color);
+        }else if(kind==4){ // supersaw: visibly layered saw edges
+            line_ui(c,ox,y+30,ox+38,y+7,color);
+            line_ui(c,ox,y+25,ox+38,y+2,color);
+            line_ui(c,ox+38,y+2,ox+38,y+30,color);
         }else if(kind==1){ // pulse / square
             line_ui(c,ox,y+33,ox,y+5,color);line_ui(c,ox,y+5,ox+19,y+5,color);
             line_ui(c,ox+19,y+5,ox+19,y+33,color);line_ui(c,ox+19,y+33,ox+38,y+33,color);
@@ -498,40 +335,72 @@ static void reset_visual(void* c,int x,int y,unsigned col){
 static void signal_visual(void* c,unsigned slot,int id,int x,int y,unsigned col){
     if(id==NATIVE_COUNT+W1 || id==NATIVE_COUNT+W2){
         int j=id-NATIVE_COUNT;
-        draw_wave(c,x,y,clamp(extras[slot][j],0,(j==W1?3:2)),88,col);
+        draw_wave(c,x,y,clamp(value_for(slot,NATIVE_COUNT+j),0,(j==W1?4:2)),88,col);
         return;
     }
     // The two OSC mixer columns also show the real currently selected waves.
     if(id==MIX1 || id==CTRL1 || id==NATIVE_COUNT+CTRL2){
-        draw_wave(c,x,y,clamp(extras[slot][W1],0,3),88,col);return;
+        draw_wave(c,x,y,clamp(value_for(slot,NATIVE_COUNT+W1),0,4),88,col);return;
     }
     // SEMI doubles as the OSC2 modulation status display: never duplicate
     // OSC2's waveform here. The icon follows OFF/RING/SYNC/BOTH live.
     if(id==SEMI || id==NATIVE_COUNT+MOD2){
-        mod2_visual(c,x,y,extras[slot][MOD2],col);return;
+        mod2_visual(c,x,y,value_for(slot,NATIVE_COUNT+MOD2),col);return;
     }
     if(id==MIX2 || id==NATIVE_COUNT+TUNE2){
-        draw_wave(c,x,y,clamp(extras[slot][W2],0,2),88,col);return;
+        draw_wave(c,x,y,clamp(value_for(slot,NATIVE_COUNT+W2),0,2),88,col);return;
     }
     if(id==CUT || id==RES || id==NATIVE_COUNT+FTYPE || id==NATIVE_COUNT+KEYTR){
-        int type=clamp(extras[slot][FTYPE],0,4);
-        if(type==2){ // band pass
-            line_ui(c,x+5,y+33,x+26,y+31,col);line_ui(c,x+26,y+31,x+47,y+4,col);
-            line_ui(c,x+47,y+4,x+65,y+31,col);line_ui(c,x+65,y+31,x+87,y+33,col);
-        }else if(type==3){ // high pass
-            line_ui(c,x+5,y+33,x+33,y+33,col);line_ui(c,x+33,y+33,x+61,y+5,col);
-            line_ui(c,x+61,y+5,x+87,y+5,col);
-        }else{ // low pass: actual slope varies by filter type
-            int bend=(type==0?19:type==4?14:25);
-            line_ui(c,x+5,y+5,x+36,y+5,col);line_ui(c,x+36,y+5,x+62,y+bend,col);
-            line_ui(c,x+62,y+bend,x+87,y+33,col);
+        // Filter response previews: one distinct icon for each of the ten
+        // modes, including the new Steiner LP/BP/HP and Ladder 24/12.
+        // A 0..127 cutoff shifts the corner / peak across the x axis;
+        // resonance adds a visible peak near cutoff. Draw only (no DSP changes).
+        const int type=clamp(value_for(slot,NATIVE_COUNT+FTYPE),0,9);
+        int cutoff=0,resonance=0;
+        op1f_param_heard(&op1f_card_analogbeast,ASK_ENGINE,slot,(u32)CUT,&cutoff);
+        op1f_param_heard(&op1f_card_analogbeast,ASK_ENGINE,slot,(u32)RES,&resonance);
+        cutoff=clamp(cutoff,0,127);
+        resonance=clamp(resonance,0,100);
+        const int left=x+5,right=x+87,top=y+5,bottom=y+33;
+        // Stable 8-point frequency-response line, sampled from left to right.
+        // The cutoff marker tracks the actual native synth cutoff setting.
+        const int corner=left+12+((cutoff*58)>>7);
+        int px=left,py=bottom;
+        for(int j=0;j<=16;++j){
+            const int xx=left+j*5;
+            const int diff=xx-corner;
+            int yy=0;
+            if(type==0 || type==1 || type==4 || type==5 || type==8 || type==9){
+                // Lowpasses: LPF24, LPF12, MS20, STEIN LP, LADDER24/12.
+                // Steeper 24dB curves reach the stop band sooner.
+                int slope=(type==0 || type==8)?3:(type==4?2:1);
+                yy=top+clamp(14+diff*slope,0,28);
+                if(type==5)yy=top+clamp(8+diff*2,0,28);
+                if(type==8 || type==9){
+                    // Ladder response has a recognisable resonance shelf.
+                    if(diff>=-11 && diff<=8)yy=clamp(yy-5,top,bottom);
+                }
+            }else if(type==2 || type==6){
+                // BPF and Steiner BP: hill around cutoff, Steiner wider.
+                int spread=(type==6?2:3);
+                yy=top+clamp((abs_i(diff)*spread)>>1,0,28);
+            }else{
+                // HPF and Steiner HP: ascending response toward treble.
+                int slope=(type==7?2:3);
+                yy=top+clamp(14-diff*slope,0,28);
+            }
+            // Highlight resonance peak at transition or passband centre.
+            if(resonance && diff>=-5 && diff<=5)
+                yy=clamp(yy-(resonance>>3),top,bottom);
+            if(j)line_ui(c,px,py,xx,yy,col);
+            px=xx;py=yy;
         }
         return;
     }
     if(id==NATIVE_COUNT+FATT || id==NATIVE_COUNT+FDEC || id==NATIVE_COUNT+FSUS || id==NATIVE_COUNT+FREL || id==NATIVE_COUNT+EGINT){
         // ADSR shape uses the actual four filter-envelope settings.
-        int a=clamp(extras[slot][FATT],0,127),d=clamp(extras[slot][FDEC],0,127);
-        int sus=clamp(extras[slot][FSUS],0,127),r=clamp(extras[slot][FREL],0,127);
+        int a=clamp(value_for(slot,NATIVE_COUNT+FATT),0,127),d=clamp(value_for(slot,NATIVE_COUNT+FDEC),0,127);
+        int sus=clamp(value_for(slot,NATIVE_COUNT+FSUS),0,127),r=clamp(value_for(slot,NATIVE_COUNT+FREL),0,127);
         int xa=x+7+(a>>3),xd=xa+8+(d>>3),xr=x+70-(r>>4),ys=y+33-(sus>>2);
         if(xd>xr-4)xd=xr-4;
         line_ui(c,x+6,y+34,xa,y+4,col);line_ui(c,xa,y+4,xd,ys,col);
@@ -545,7 +414,7 @@ static void signal_visual(void* c,unsigned slot,int id,int x,int y,unsigned col)
         return;
     }
     if(id==NATIVE_COUNT+DIST || id==NATIVE_COUNT+EGRESET){
-        int on=extras[slot][id-NATIVE_COUNT];
+        int on=value_for(slot,id);
         draw_wave(c,x,y,on?1:0,88,col);
         return;
     }
@@ -562,11 +431,16 @@ static void signal_visual(void* c,unsigned slot,int id,int x,int y,unsigned col)
 }
 // Format only the displayed value. Control routing and stored values stay unchanged.
 static const char* display_value(int id,int v,char* buf){
-    if(id==NATIVE_COUNT+W1)return NW1[clamp(v,0,3)];
+    if(id==NATIVE_COUNT+W1)return NW1[clamp(v,0,4)];
     if(id==NATIVE_COUNT+W2)return NW2[clamp(v,0,2)];
     if(id==NATIVE_COUNT+MOD2)return NMOD[clamp(v,0,3)];
-    if(id==NATIVE_COUNT+FTYPE)return NFTYPE[clamp(v,0,4)];
+    if(id==NATIVE_COUNT+FTYPE)return NFTYPE[clamp(v,0,9)];
     if(id==NATIVE_COUNT+DIST)return v?"ON":"OFF";
+    if(id==NATIVE_COUNT+GLIDE_MODE)return v?"ON":"OFF";
+    if(id==NATIVE_COUNT+UNISON_MODE){static const char* const names[3]={"OFF","DUAL","TRIPLE"};return names[clamp(v,0,2)];}
+    if(id==NATIVE_COUNT+MOD1_SOURCE || id==NATIVE_COUNT+MOD2_SOURCE){static const char* const sources[3]={"OFF","LFO","ENV"};return sources[clamp(v,0,2)];}
+    if(id==NATIVE_COUNT+MOD1_DEST || id==NATIVE_COUNT+MOD2_DEST){static const char* const dest[4]={"PITCH","CUTOFF","PWM","DETUNE"};return dest[clamp(v,0,3)];}
+    if(id==NATIVE_COUNT+LFO_SHAPE){static const char* const shape[3]={"SINE","TRI","SQUARE"};return shape[clamp(v,0,2)];}
     int_text(buf,v);
     int lo=id<NATIVE_COUNT?NMIN[id]:MINEX[id-NATIVE_COUNT];
     int hi=id<NATIVE_COUNT?NMAX[id]:MAXEX[id-NATIVE_COUNT];
@@ -584,12 +458,13 @@ static void draw_column(void* c,int page,int k,int x,unsigned slot,int shift){
     const int w=106,h=204,y=14;
     int id=control(page,shift,k);
     const char* name=(shift && SHROT[page][k][0])?SHROT[page][k]:ROT[page][k];
-    // The unassigned orange TURN on page 3 deliberately has no parameter display.
+    // The previously empty orange control on Drive also edits Fold.
+    // New pages use all four encoders for performance/modulation parameters.
     // Grey non-SHIFT TURN is a momentary action, not a numeric setting.
     bool empty=(id<0),momentary=(id==NATIVE_COUNT+EGRESET);
     int lo=0,hi=127;
     if(id>=0 && id<NATIVE_COUNT){lo=NMIN[id];hi=NMAX[id];}
-    else if(id>=NATIVE_COUNT){lo=MINEX[id-NATIVE_COUNT];hi=MAXEX[id-NATIVE_COUNT];}
+    else if(id>=NATIVE_COUNT && !momentary){lo=MINEX[id-NATIVE_COUNT];hi=MAXEX[id-NATIVE_COUNT];}
     int v=empty?0:value_for(slot,id);
     op1f_paint_box(c,x,y,w,h,DARK[k]);
     rect_outline(c,x,y,w,h,COLOR[k]);
@@ -629,40 +504,77 @@ static void draw_column(void* c,int page,int k,int x,unsigned slot,int shift){
     // Values use the same 2x font size as parameter headings.
     ui_center(c,x+w/2,y+166,shown,WHITE,2);
     }
-    // No bottom labels: NEXT/PREV and RESET remain functional but invisible.
+
 }
-static void paint_help(void* c,int page){
-    op1f_paint_box(c,12,15,456,209,BG);
-    rect_outline(c,12,15,456,209,COLOR[0]);
-    ui_center(c,240,25,"ANALOGBEAST  HELP",COLOR[0],2);
-    ui_center(c,240,60,"TURN  PARAMETER",WHITE,2);
-    ui_center(c,240,86,"SHIFT+TURN  ALT VALUE",WHITE,2);
-    ui_center(c,240,112,"PRESS  CHANGE",WHITE,2);
-    ui_center(c,240,138,"ORANGE+SHIFT PREV",WHITE,2);
-    ui_center(c,240,170,"ORANGE  MENU",COLOR[3],2);
-    ui_center(c,240,195,"HELP  CLOSE",WHITE,2);
-    (void)page;
+static void paint_help(void* c,unsigned page){
+    static const char* const title[]={"1 MIX","2 FILTER","3 DRIVE AND EG","4 PERFORMANCE","5 MOD MATRIX"};
+    static const char* const line1[]={"PRESS BLUE OR YELLOW FOR WAVES","SHIFT BLUE SELECTS 10 FILTERS","BRUTE FEEDS THE STEIN FILTERS","SUB ADDS A LOWER SQUARE WAVE","SHIFT BLUE AND GREY SET SOURCES"};
+    static const char* const line2[]={"GREY SELECTS RING AND SYNC","EG INT SETS FILTER ENV DEPTH","GREY RETRIGGERS THE FILTER EG","SHIFT GREY SELECTS UNISON","PWM IS PULSE. DETUNE IS SUPERSAW."};
+    op1f_paint_box(c,12,10,456,208,BG);
+    rect_outline(c,12,10,456,208,COLOR[0]);
+    ui_center(c,240,23,title[page],COLOR[0],2);
+    ui_center(c,240,53,line1[page],WHITE,2);
+    ui_center(c,240,77,line2[page],WHITE,2);
+    ui_center(c,240,109,"SHIFT+TURN  ALT CONTROLS",WHITE,2);
+    ui_center(c,240,132,"ORANGE  NEXT / SHIFT  BACK",COLOR[3],2);
+    ui_center(c,240,165,"PRESS BLUE  RANDOM SOUND",COLOR[0],2);
+    ui_center(c,240,190,"HELP  CLOSE",WHITE,2);
 }
-extern "C" void abfield_shown(unsigned slot,unsigned flags) OP1F_NAMED("abfield_shown");
-extern "C" void abfield_shown(unsigned slot,unsigned flags){current_slot=slot;shown_flags=flags;}
+static void paint_popup(void* c,unsigned slot,const char* warning){
+    unsigned k=popup.knob;
+    const char* label=warning;
+    const char* text="";
+    char digits[20];
+    if(!warning){
+        int id=popup.id;
+        if(id==RANDOM_ID){label="RANDOM SOUND";text="READY";}
+        else if(id==NATIVE_COUNT+EGRESET){label="EG RESET";text="TRIGGER";}
+        else{
+            // A push shortcut may point at a different parameter than TURN.
+            label=popup.shift?SHROT[popup.page][k]:ROT[popup.page][k];
+            if(id!=control(popup.page,popup.shift,k)){
+                if(id==NATIVE_COUNT+W1)label="OSC1 WAVE";
+                if(id==NATIVE_COUNT+W2)label="OSC2 WAVE";
+                if(id==NATIVE_COUNT+MOD2)label="OSC2 MOD";
+                if(id==NATIVE_COUNT+FTYPE)label="FILTER TYPE";
+            }
+            int value;
+            if(read_value(slot,id,&value))return;
+            text=display_value(id,value,digits);
+        }
+    }
+    unsigned color=warning?COLOR[3]:COLOR[k];
+    op1f_paint_box(c,72,65,336,94,BG);
+    rect_outline(c,72,65,336,94,color);
+    ui_center(c,240,warning?105:81,label,color,2);
+    ui_center(c,240,113,text,WHITE,4);
+}
 extern "C" void abfield_frame(const Op1fFrame* now) OP1F_NAMED("abfield_frame");
 extern "C" void abfield_frame(const Op1fFrame* now){
     if(now->bytes<FRAME_BYTES)return;
-    if(!stood && op1f_page_stand_in(&op1f_card_analogbeast,ASK_ENGINE,0))stood=1;
-    for(u32 s=0;s<SLOTS;++s){if(load_pending[s] || !known[s])load_extra(s);}
-    unsigned slot=current_slot<SLOTS?current_slot:0;
-    if(now->page==&op1f_card_analogbeast && !now->disk)events(slot);
-    for(u32 s=0;s<SLOTS;++s){
-        if(dirty[s] && !now->disk){char buf[192];extra_json(s,buf);
-            if(op1f_value_set(&op1f_card_analogbeast,OP1F_KEEP_SYNTH,s,"abfield_extra",buf)==0)dirty[s]=0;
-        }
+    if(!stood)stood=op1f_page_stand_in(card,0,0)!=0;
+    unsigned slot=current_slot;
+    bool paint=now->page==card && !now->mode && slot<SLOTS && (shown_flags&OP1F_SHOWN_UP);
+    bool own=paint && shown_flags==OP1F_SHOWN_UP;
+    if(now->disk || !own)clear_edits();
+    if(now->disk)return;
+    unsigned rides=op1f_riding(card,0);
+    for(unsigned s=0;s<SLOTS;++s){
+        if(!(rides&(1u<<s)))continue;
+        restore(s);
+        if(own && s==slot && ready[s] && !invalid[s])events(s,now->ms);
+        mirror(s);
     }
-    if(now->page!=&op1f_card_analogbeast || !now->canvas || !(shown_flags&(u32)OP1F_SHOWN_UP))return;
+    if(!paint || !now->canvas || !(rides&(1u<<slot)))return;
     void* c=now->canvas;
-    unsigned page=ui_page<3?ui_page:0;
-    int shift=now->shift?1:0;
-    op1f_paint_box(c,0,0,480,240,BG);
-    // Four encoder columns. No top title, no bottom bar, no duplicate cards.
-    for(int k=0;k<4;++k)draw_column(c,(int)page,k,14+k*116,slot,shift);
-    if(help_open)paint_help(c,(int)page);
+    unsigned page=ui_page;
+    op1f_paint_box(c,0,0,480,224,BG);
+    for(int k=0;k<4;++k)draw_column(c,page,k,14+k*116,slot,!!now->shift);
+    const char* warning=(shown_flags&OP1F_SHOWN_OFF)?"ENGINE OFF - CHECK PERFS":
+                        invalid[slot]?"UNKNOWN PRESET - READ ONLY":
+                        !ready[slot]?"LOADING":dirty[slot]?"WEB SYNC PENDING":
+                        editFailed?"EDIT FAILED":0;
+    if(warning)paint_popup(c,slot,warning);
+    else if(help_open)paint_help(c,page);
+    else if(visible)paint_popup(c,slot,0);
 }

@@ -1,43 +1,44 @@
-# analogBEAST-field 1.0.0
+# ANALOGBEAST FIELD v1.4
 
-A standalone synthesizer engine for **Teenage Engineering OP-1 Field** running **open-field** on OP-1 Field firmware **1.7.3**. Built and maintained by the `dzwerg` project. This is an independent project, not affiliated with Teenage Engineering or the open-field maintainers.
+Synthesizer für den **OP-1 Field mit OS 1.7.3 und open-field ab Base 65**. Der Build wurde mit Base 88 geprüft. Der Maintainer hat v1.4 am eigenen OP-1 Field einem praktischen Stresstest unterzogen und konnte die frühere Schutzabschaltung „SOUND BUDGET FULL“ nicht mehr reproduzieren. Weitere systematische Gerätetests bleiben dokumentiert.
 
-## Features
+[Pack herunterladen](analogbeast.pack?raw=true) · [Messwerte, Build und Gerätetest](TEST-REPORT.md) · [Wobble-Testpreset](tests/ab14_wobble_test.json)
 
-- Two oscillators, configurable waveforms and oscillator modulation
-- Noise source, wavefolding, filter modes, distortion and filter envelope
-- Three control pages with four colour-coded encoders and SHIFT controls
-- Five built-in factory sounds: `analogbeast_init`, `ab_bass`, `ab_soft_pad`, `ab_fold_lead`, `ab_noisy_keys`
-- Saved extra synthesizer parameters via the `abfield_extra` keep
-- Direct access to OP-1 Field keyboard, synth presets and built-in signal chain
+Das Pack trägt die Versionsnummer 140 und enthält die fünf bisherigen Werkssounds. Vor dem Update eigene Sounds und Slots sichern. Das Pack lässt sich über den Pack-Bereich des [open-field-Installers](https://lap0573.github.io/open-field/) einspielen. Der Installer benötigt die Datei `analogbeast.pack`. Eine ältere Base als 65 überspringt dieses Pack wegen der benötigten `more`-API.
 
-## Compatibility
+## Bedienung
 
-- OP-1 Field OS **1.7.3** with **open-field**, supporting base level 10
-- No standalone MIDI sequencer or arpeggiator is included
-- Requires an existing open-field installation (do **not** flash this package as firmware)
+**Orange drücken** wechselt zur nächsten Seite, **SHIFT + Orange drücken** zur vorherigen. Beim Drehen zeigt ein Popup Funktion und eingestellten Wert für 1,5 Sekunden. Die vier Spalten zeigen die gehörten Werte einschließlich LFO-Bewegung. **HELP** öffnet und schließt die Hilfe zur aktuellen Seite.
 
-## Installation
+**Zufallssound erzeugen** mit **HELP öffnen → blauen Encoder drücken**. Das ersetzt den aktuellen Bearbeitungsstand im Slot. Vorher ungesicherte Änderungen als eigenes Preset speichern. Der Zufallssound ist sofort editierbar und kann wie jeder andere Synth-Sound unter einem neuen Namen gespeichert werden. Es gibt keinen automatischen Schreibvorgang in die Preset-Bibliothek.
 
-Once the release has a prebuilt `analogbeast.pack` file, open the [open-field installer](https://lap0573.github.io/open-field/), connect the OP-1 Field and use the pack section's **+** control to add the pack. Follow the on-device confirmation prompts. Alternatively install the `.pack` through the documented disk-mode workflow. Do not install the source ZIP as a pack.
+| Seite | Blau | Gelb | Grau | Orange |
+| --- | --- | --- | --- | --- |
+| 1 Mix | OSC1 Level | OSC2 Level | OSC2 Semi | Noise Level |
+| 1 mit SHIFT | OSC1 CTRL1 | OSC1 CTRL2 | OSC2 Tune | Fold |
+| 2 Filter | Cutoff | Resonance | Key Track | EG Int |
+| 2 mit SHIFT | Filter Type | OSC1 Wave | OSC2 Mod | OSC2 Wave |
+| 3 Drive | Dist | Brute Factor | EG Reset | Fold |
+| 3 mit SHIFT | Filter Attack | Decay | Sustain | Release |
+| 4 Performance | Sub Level | Sub Oct | Overtones | Harmonic |
+| 4 mit SHIFT | Glide Time | Glide Mode | Unison | Detune |
+| 5 Modulation | Mod 1 Amount | Mod 1 Destination | Mod 2 Amount | Mod 2 Destination |
+| 5 mit SHIFT | Mod 1 Source | LFO Rate | Mod 2 Source | LFO Shape |
 
-## Build from source (Windows PowerShell)
+Auf Seite 1 schalten Druck auf Blau, Gelb und Grau die beiden Wellenformen und den OSC2-Modus um. Auf Seite 2 schaltet Blau die Filter durch. SHIFT kehrt die Richtung beim Drücken um. Auf Seite 3 startet Grau die Filterhüllkurve neu. Der zuvor freie orange Drehregler dieser Seite erreicht jetzt ebenfalls Fold. Die Transporttasten, LIFT und DROP bleiben für VL-1 OneKey frei.
 
-1. Clone [LaP0573/open-field](https://github.com/LaP0573/open-field) and install its required Blackfin toolchain.
-2. Extract the source ZIP **directly into the root** of that checkout, preserving `analogbeast_field/` and `BUILD-analogBEAST-field.ps1`.
-3. Run `& "$HOME\open-field\BUILD-analogBEAST-field.ps1"` (adjust the path if needed).
-4. The script writes **`analogbeast.pack`**, checks the pack and prints its result. Do not publish a failed check.
+Die zehn Filter sind LPF24, LPF12, BPF, HPF, MS20, Steiner LP/BP/HP und Ladder 24/12. Brute Factor wirkt auf die Steiner-Filter. Die Matrixziele PWM und Detune wirken auf Pulse bzw. Supersaw. Die interne Unison-Schichtung ist vom Spielmodus des OP-1 unabhängig.
 
-This v1.0.0 recipe uses **pack header version 100**, higher than the development series ending at version 25, so catalog/pack upgrades stay monotonic.
+## Sounds und WEB
 
-## Build status
+Die 43 Werte umfassen acht native Regler, 30 weitere Engine-Werte und fünf Einstellungen des OP-1 für Amp-ADSR und Lautstärke. EG Reset ist ein Taster. Der Randomizer übernimmt die Verteilung aus [ANALOGBEAST WEB](https://github.com/dzwerg/analogBEAST-WEB/tree/67f6952bd9039fe4752fa7f206e731aac8e0f1da) für die Engine. OSC1 bleibt gut hörbar, Cutoff startet ab 45, Noise und Glide werden reduziert. Danach sind alle Bereiche frei editierbar. Der OP-1 verwaltet die Amp-Werte selbst. Sie bleiben beim Würfeln unverändert, weil die öffentliche Engine-API sie nicht setzen kann. Bei sehr leisem oder kurzem Klang auch die Amp-Seite prüfen.
 
-The v1.0.0 Windows Blackfin cross-build has been confirmed by the author: pack header version 100 and `pack_build.py check` passed. Hardware validation of the **exact v1.0.0 binary** is required before publishing; the release script asks the author to confirm this.
+Für WEB ein natives FIELD-Preset als JSON oder unterstützte AIFF-C-Datei importieren. Aus WEB als FIELD-Preset exportieren. WEB-Bankdateien sind für die Sicherung in WEB bestimmt. Das Gerät behält den Engine-Namen `analogbeast`. v1.3 und WEB verwenden weiter `abfield_extra`. Der [Testbericht](TEST-REPORT.md) erklärt die Priorität bei widersprüchlichen Feldern und die Grenzen beim Import.
 
-## Licensing and attribution
+**WEB SYNC PENDING** bedeutet, dass die Kompatibilitätskopie noch nicht geschrieben wurde. Vor dem Speichern warten, bis der Hinweis verschwindet. Bei **UNKNOWN PRESET - READ ONLY** die Originaldatei sichern und auf ein unbekanntes Format prüfen. Die Engine bearbeitet dieses Preset nicht. Bei **EDIT FAILED** den Slot und den zuletzt geänderten Wert prüfen.
 
-Source code is distributed under **GPL-3.0-only**. See `LICENSE`. open-field is a separate project licensed under MIT; its tooling and headers are required only to build and use this extension and are not bundled here. This repo does not include proprietary OP-1 Field firmware.
+## Entwicklung
 
-## Security
+Mit einem separat eingerichteten [open-field](https://github.com/LaP0573/open-field)-SDK im Nachbarordner den Befehl `python3 -I build.py ../open-field` ausführen. Der [Testbericht](TEST-REPORT.md) nennt die exakten Revisionen, Tools und Testbefehle. Die älteren Upgrade-Skripte im Repository sind historische Zwischenstände und werden für v1.4 nicht benötigt.
 
-A `.pack` is executable code on your device. Install only from a trusted source. This community project is unofficial and provided without warranty.
+Unabhängiges Community-Projekt von dzwerg, ohne Verbindung zu Teenage Engineering. Quellcode unter [GPL-3.0-only](LICENSE). open-field und die Blackfin-Toolchain sind separate Build-Abhängigkeiten. Das Pack enthält keine OP-1-Firmware. Packs führen Code auf dem Gerät aus. Nur aus vertrauenswürdigen Quellen installieren.
