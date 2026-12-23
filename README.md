@@ -1,10 +1,10 @@
-# ANALOGBEAST FIELD v1.4 · experimental
+# ANALOGBEAST FIELD v1.4
 
-Synthesizer für den **OP-1 Field mit OS 1.7.3 und open-field ab Base 65**. Der Build wurde mit Base 88 geprüft. Der Test auf echter Hardware steht noch aus, einschließlich der Meldung „SOUND BUDGET FULL“.
+Synthesizer für den **OP-1 Field mit OS 1.7.3 und open-field ab Base 65**. Der Build wurde mit Base 88 geprüft. Der Maintainer hat v1.4 am eigenen OP-1 Field einem praktischen Stresstest unterzogen und konnte die frühere Schutzabschaltung „SOUND BUDGET FULL“ nicht mehr reproduzieren. Weitere systematische Gerätetests bleiben dokumentiert.
 
 [Pack herunterladen](analogbeast.pack?raw=true) · [Messwerte, Build und Gerätetest](TEST-REPORT.md) · [Wobble-Testpreset](tests/ab14_wobble_test.json)
 
-Das Pack trägt die Versionsnummer 140 und enthält die fünf bisherigen Werkssounds. Vor einem Gerätetest eigene Sounds und Slots sichern. Das Pack lässt sich über den Pack-Bereich des [open-field-Installers](https://lap0573.github.io/open-field/) einspielen. Der Installer benötigt die Datei `analogbeast.pack`. Eine ältere Base als 65 überspringt dieses Pack wegen der benötigten `more`-API.
+Das Pack trägt die Versionsnummer 140 und enthält die fünf bisherigen Werkssounds. Vor dem Update eigene Sounds und Slots sichern. Das Pack lässt sich über den Pack-Bereich des [open-field-Installers](https://lap0573.github.io/open-field/) einspielen. Der Installer benötigt die Datei `analogbeast.pack`. Eine ältere Base als 65 überspringt dieses Pack wegen der benötigten `more`-API.
 
 ## Bedienung
 
