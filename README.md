@@ -4,8 +4,9 @@ A two-oscillator synthesizer for **OP-1 Field OS 1.7.3 with open-field Base 65 o
 
 **[Download analogbeast.pack](https://github.com/dzwerg/analogBEAST-field/releases/download/v1.4.0/analogbeast.pack)** · [Installation and checksum](INSTALL.md) · [Release notes](https://github.com/dzwerg/analogBEAST-field/releases/tag/v1.4.0) · [Changelog](CHANGELOG.md)
 
-**ANALOGBEAST WEB** · The free online sound designer and preset editor is planned for public access. The [WEB repository](https://github.com/dzwerg/analogBEAST-WEB) currently requires access. [Exchange presets in both directions](#exchange-presets-with-web).
-<!-- When the public WEB editor goes live, link its verified URL in the bold heading above. -->
+**[Play analogBEAST WEB](https://analogbeast-web.pages.dev/)** · [Open BEAST Lessons](https://analogbeast-web.pages.dev/?learn=1) · [Exchange FIELD presets](#exchange-presets-with-web)
+
+Start with one sawtooth and build a sound across 63 free interactive lessons in English, German or Tagalog. Select the graduation cap next to the folder in WEB to switch between the full synth and the course. Your edits stay separate while you switch.
 
 ## What's new
 
