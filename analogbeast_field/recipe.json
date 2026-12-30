@@ -1,7 +1,7 @@
 {
-  "about": "ANALOGBEAST FIELD v1.4.0 for OP-1 Field OS 1.7.3 and open-field Base 65+. Native presets, WEB exchange and musical randomizer.",
+  "about": "ANALOGBEAST FIELD v1.4.1 for OP-1 Field OS 1.7.3 and open-field Base 89+. Native presets, WEB exchange and musical randomizer.",
   "name": "analogbeast",
-  "version": 140,
+  "version": 141,
   "interface": 1,
   "build": "build_r6e_analogbeast",
   "sources": [
@@ -82,24 +82,132 @@
         ],
         "sounds": [
           {
-            "name": "analogbeast_init",
-            "file": "analogbeast-init.json"
+            "name": "low tide",
+            "file": "move-01.json"
           },
           {
-            "name": "ab_bass",
-            "file": "ab_bass.json"
+            "name": "rubber pulse",
+            "file": "move-02.json"
           },
           {
-            "name": "ab_soft_pad",
-            "file": "ab_soft_pad.json"
+            "name": "copper wire",
+            "file": "move-03.json"
           },
           {
-            "name": "ab_fold_lead",
-            "file": "ab_fold_lead.json"
+            "name": "night bus",
+            "file": "move-04.json"
           },
           {
-            "name": "ab_noisy_keys",
-            "file": "ab_noisy_keys.json"
+            "name": "felt pick",
+            "file": "move-05.json"
+          },
+          {
+            "name": "velvet saw",
+            "file": "move-06.json"
+          },
+          {
+            "name": "beacon",
+            "file": "move-07.json"
+          },
+          {
+            "name": "glass flute",
+            "file": "move-08.json"
+          },
+          {
+            "name": "relay",
+            "file": "move-09.json"
+          },
+          {
+            "name": "paper brass",
+            "file": "move-10.json"
+          },
+          {
+            "name": "orbit sync",
+            "file": "move-11.json"
+          },
+          {
+            "name": "silk ribbon",
+            "file": "move-12.json"
+          },
+          {
+            "name": "dusk bloom",
+            "file": "move-13.json"
+          },
+          {
+            "name": "slow lantern",
+            "file": "move-14.json"
+          },
+          {
+            "name": "rain window",
+            "file": "move-15.json"
+          },
+          {
+            "name": "open fifths",
+            "file": "move-16.json"
+          },
+          {
+            "name": "pale choir",
+            "file": "move-17.json"
+          },
+          {
+            "name": "polar drift",
+            "file": "move-18.json"
+          },
+          {
+            "name": "short reed",
+            "file": "move-19.json"
+          },
+          {
+            "name": "maple drop",
+            "file": "move-20.json"
+          },
+          {
+            "name": "bright pin",
+            "file": "move-21.json"
+          },
+          {
+            "name": "dust strings",
+            "file": "move-22.json"
+          },
+          {
+            "name": "soft tines",
+            "file": "move-23.json"
+          },
+          {
+            "name": "amber organ",
+            "file": "move-24.json"
+          },
+          {
+            "name": "cassette ep",
+            "file": "move-25.json"
+          },
+          {
+            "name": "reed piano",
+            "file": "move-26.json"
+          },
+          {
+            "name": "needle run",
+            "file": "move-27.json"
+          },
+          {
+            "name": "clockwork",
+            "file": "move-28.json"
+          },
+          {
+            "name": "neon steps",
+            "file": "move-29.json"
+          },
+          {
+            "name": "bubble train",
+            "file": "move-30.json"
+          },
+          {
+            "name": "low knock",
+            "file": "move-31.json"
+          },
+          {
+            "name": "tin tick",
+            "file": "move-32.json"
           }
         ],
         "more": [

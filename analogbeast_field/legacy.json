@@ -1,0 +1,22 @@
+[
+  {
+    "name": "analogbeast_init",
+    "file": "analogbeast-init.json"
+  },
+  {
+    "name": "ab_bass",
+    "file": "ab_bass.json"
+  },
+  {
+    "name": "ab_soft_pad",
+    "file": "ab_soft_pad.json"
+  },
+  {
+    "name": "ab_fold_lead",
+    "file": "ab_fold_lead.json"
+  },
+  {
+    "name": "ab_noisy_keys",
+    "file": "ab_noisy_keys.json"
+  }
+]

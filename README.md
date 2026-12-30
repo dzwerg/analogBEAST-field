@@ -1,5 +1,10 @@
 # ANALOGBEAST FIELD v1.4.0
 
+## 1.4.1 · MOVE Factory v1
+
+Experimental build for Base 89+ only. Base 88 supplied by the SDK does not support op1f_more in factory sounds. Do not install on older bases. The card holds 32 MOVE sounds. File keys must be lowercase. Original case is retained in JSON. The five previous sounds are included separately under Legacy in the release ZIP due to the 32-slot limit. Back up user data before testing. The 1.4.0 instructions below apply to the older build.
+
+
 A two-oscillator synthesizer for **OP-1 Field OS 1.7.3 with open-field Base 65 or later**. Shape a sound across five pages, try one of five factory patches or generate a new starting point with HELP and the blue encoder.
 
 **[Download analogbeast.pack](https://github.com/dzwerg/analogBEAST-field/releases/download/v1.4.0/analogbeast.pack)** · [Installation and checksum](INSTALL.md) · [Release notes](https://github.com/dzwerg/analogBEAST-field/releases/tag/v1.4.0) · [Changelog](CHANGELOG.md)

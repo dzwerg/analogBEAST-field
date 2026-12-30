@@ -31,7 +31,7 @@ op1f_card_analogbeast_more:
 .global op1f_card_analogbeast
 .type op1f_card_analogbeast, STT_OBJECT
 op1f_card_analogbeast:
-    .long 0x44524143, 64, 10, 140
+    .long 0x44524143, 64, 10, 141
     .ascii "analogbeast"
     .fill 5, 1, 0
     .long abfield_frame
@@ -103,7 +103,7 @@ op1f_card_analogbeast_ask_0:
     .long -24
     .long 24
     .long 0
-    .long 5
+    .long 32
     .long op1f_card_analogbeast_ask_0_sounds
     .long 30
     .long op1f_card_analogbeast_ask_0_more
@@ -265,72 +265,464 @@ op1f_card_analogbeast_ask_0_more:
 .global op1f_card_analogbeast_ask_0_sounds
 .type op1f_card_analogbeast_ask_0_sounds, STT_OBJECT
 op1f_card_analogbeast_ask_0_sounds:
-    .ascii "analogbeast_init"
-    .fill 8, 1, 0
+    .ascii "low tide"
+    .fill 16, 1, 0
     .long op1f_card_analogbeast_ask_0_sound_0
-    .long 351
-    .ascii "ab_bass"
-    .fill 17, 1, 0
+    .long 474
+    .ascii "rubber pulse"
+    .fill 12, 1, 0
     .long op1f_card_analogbeast_ask_0_sound_1
-    .long 348
-    .ascii "ab_soft_pad"
+    .long 478
+    .ascii "copper wire"
     .fill 13, 1, 0
     .long op1f_card_analogbeast_ask_0_sound_2
-    .long 358
-    .ascii "ab_fold_lead"
-    .fill 12, 1, 0
+    .long 482
+    .ascii "night bus"
+    .fill 15, 1, 0
     .long op1f_card_analogbeast_ask_0_sound_3
-    .long 359
-    .ascii "ab_noisy_keys"
-    .fill 11, 1, 0
+    .long 478
+    .ascii "felt pick"
+    .fill 15, 1, 0
     .long op1f_card_analogbeast_ask_0_sound_4
-    .long 362
+    .long 473
+    .ascii "velvet saw"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_5
+    .long 478
+    .ascii "beacon"
+    .fill 18, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_6
+    .long 472
+    .ascii "glass flute"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_7
+    .long 481
+    .ascii "relay"
+    .fill 19, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_8
+    .long 477
+    .ascii "paper brass"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_9
+    .long 481
+    .ascii "orbit sync"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_10
+    .long 479
+    .ascii "silk ribbon"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_11
+    .long 479
+    .ascii "dusk bloom"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_12
+    .long 482
+    .ascii "slow lantern"
+    .fill 12, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_13
+    .long 481
+    .ascii "rain window"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_14
+    .long 486
+    .ascii "open fifths"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_15
+    .long 478
+    .ascii "pale choir"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_16
+    .long 481
+    .ascii "polar drift"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_17
+    .long 485
+    .ascii "short reed"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_18
+    .long 473
+    .ascii "maple drop"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_19
+    .long 473
+    .ascii "bright pin"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_20
+    .long 474
+    .ascii "dust strings"
+    .fill 12, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_21
+    .long 478
+    .ascii "soft tines"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_22
+    .long 477
+    .ascii "amber organ"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_23
+    .long 475
+    .ascii "cassette ep"
+    .fill 13, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_24
+    .long 481
+    .ascii "reed piano"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_25
+    .long 479
+    .ascii "needle run"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_26
+    .long 472
+    .ascii "clockwork"
+    .fill 15, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_27
+    .long 477
+    .ascii "neon steps"
+    .fill 14, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_28
+    .long 478
+    .ascii "bubble train"
+    .fill 12, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_29
+    .long 479
+    .ascii "low knock"
+    .fill 15, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_30
+    .long 472
+    .ascii "tin tick"
+    .fill 16, 1, 0
+    .long op1f_card_analogbeast_ask_0_sound_31
+    .long 475
 .size op1f_card_analogbeast_ask_0_sounds, .-op1f_card_analogbeast_ask_0_sounds
 .global op1f_card_analogbeast_ask_0_sound_0
 .type op1f_card_analogbeast_ask_0_sound_0, STT_OBJECT
 op1f_card_analogbeast_ask_0_sound_0:
-    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,9600,0,9000,4000,4800,18432,23909],\042fx_a"
-    .ascii "ctive\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kno"
-    .ascii "bs\042:[32767,6553,0,0,26213,0,0,16384],\042lfo_active\042:false,\042lfo_params\042:[9280,32606"
-    .ascii ",1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042analogbeast_init\042,\042octave\042:0,\042syn"
-    .ascii "th_version\042:4,\042type\042:\042dsynth\042}\012"
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[180,6100,23400,15800,4000,4800,18432,23000]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[10062,4259,0,0,27524,5570,0,16383],\042lfo_active\042:false,\042lfo_params\042:[9"
+    .ascii "280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Low Tide\042,\042octave\042:0,\042sy"
+    .ascii "nth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042valu"
+    .ascii "es\042:[2,0,0,0,3,1,16,21,0,0,82,24,70,0,18,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
 .size op1f_card_analogbeast_ask_0_sound_0, .-op1f_card_analogbeast_ask_0_sound_0
 .global op1f_card_analogbeast_ask_0_sound_1
 .type op1f_card_analogbeast_ask_0_sound_1, STT_OBJECT
 op1f_card_analogbeast_ask_0_sound_1:
-    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,9600,0,9000,4000,4800,18432,23909],\042fx_a"
-    .ascii "ctive\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kno"
-    .ascii "bs\042:[7998,5898,983,3932,31129,7864,0,8192],\042lfo_active\042:false,\042lfo_params\042:[9280"
-    .ascii ",32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042ab_bass\042,\042octave\042:0,\042synth_"
-    .ascii "version\042:4,\042type\042:\042dsynth\042}\012"
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[80,4700,14100,16000,4000,4800,18432,22000],"
+    .ascii "\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042"
+    .ascii ",\042knobs\042:[9546,9830,6225,0,17694,13434,0,8191],\042lfo_active\042:false,\042lfo_params\042:["
+    .ascii "9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Rubber Pulse\042,\042octave\042:"
+    .ascii "0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,"
+    .ascii "\042values\042:[1,2,0,0,0,0,16,42,0,0,97,15,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
 .size op1f_card_analogbeast_ask_0_sound_1, .-op1f_card_analogbeast_ask_0_sound_1
 .global op1f_card_analogbeast_ask_0_sound_2
 .type op1f_card_analogbeast_ask_0_sound_2, STT_OBJECT
 op1f_card_analogbeast_ask_0_sound_2:
-    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,9600,0,9000,4000,4800,18432,23909],\042fx_a"
-    .ascii "ctive\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kno"
-    .ascii "bs\042:[19609,3277,3932,983,21626,17367,1311,16384],\042lfo_active\042:false,\042lfo_params\042"
-    .ascii ":[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042ab_soft_pad\042,\042octave\042"
-    .ascii ":0,\042synth_version\042:4,\042type\042:\042dsynth\042}\012"
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[350,5800,17600,15400,4000,4800,18432,21000]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[15480,5570,0,3932,21298,11140,0,16383],\042lfo_active\042:false,\042lfo_params"
+    .ascii "\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Copper Wire\042,\042octave"
+    .ascii "\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast"
+    .ascii "\042,\042values\042:[0,0,0,0,-6,5,16,28,0,0,80,40,70,0,11,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}"
+    .ascii "}}"
 .size op1f_card_analogbeast_ask_0_sound_2, .-op1f_card_analogbeast_ask_0_sound_2
 .global op1f_card_analogbeast_ask_0_sound_3
 .type op1f_card_analogbeast_ask_0_sound_3, STT_OBJECT
 op1f_card_analogbeast_ask_0_sound_3:
-    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,9600,0,9000,4000,4800,18432,23909],\042fx_a"
-    .ascii "ctive\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kno"
-    .ascii "bs\042:[27349,7864,12779,23592,28180,11468,0,24575],\042lfo_active\042:false,\042lfo_params\042"
-    .ascii ":[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042ab_fold_lead\042,\042octave"
-    .ascii "\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042}\012"
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[400,8100,23800,15200,4000,4800,18432,24000]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[13416,2621,6553,0,29490,4587,0,24575],\042lfo_active\042:false,\042lfo_params\042"
+    .ascii ":[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Night Bus\042,\042octave\042:0"
+    .ascii ",\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042"
+    .ascii "values\042:[3,2,0,0,0,1,16,12,0,0,73,30,70,0,13,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
 .size op1f_card_analogbeast_ask_0_sound_3, .-op1f_card_analogbeast_ask_0_sound_3
 .global op1f_card_analogbeast_ask_0_sound_4
 .type op1f_card_analogbeast_ask_0_sound_4, STT_OBJECT
 op1f_card_analogbeast_ask_0_sound_4:
-    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,9600,0,9000,4000,4800,18432,23909],\042fx_a"
-    .ascii "ctive\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kno"
-    .ascii "bs\042:[21415,12124,2621,6553,16711,4587,14417,21162],\042lfo_active\042:false,\042lfo_param"
-    .ascii "s\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042ab_noisy_keys\042,\042oct"
-    .ascii "ave\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042}\012"
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,5900,7200,15900,4000,4800,18432,25400],\042"
+    .ascii "fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,"
+    .ascii "\042knobs\042:[10578,6225,0,0,25230,6881,983,24575],\042lfo_active\042:false,\042lfo_params\042:[9"
+    .ascii "280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Felt Pick\042,\042octave\042:0,\042s"
+    .ascii "ynth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042val"
+    .ascii "ues\042:[2,1,0,0,2,0,16,51,0,0,75,9,70,0,8,1,7,3,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
 .size op1f_card_analogbeast_ask_0_sound_4, .-op1f_card_analogbeast_ask_0_sound_4
+.global op1f_card_analogbeast_ask_0_sound_5
+.type op1f_card_analogbeast_ask_0_sound_5, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_5:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[800,6900,19800,15100,4000,4800,18432,24000]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[11610,5242,0,0,19332,13106,0,16383],\042lfo_active\042:false,\042lfo_params\042:["
+    .ascii "9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Velvet Saw\042,\042octave\042:0,"
+    .ascii "\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042v"
+    .ascii "alues\042:[0,2,0,0,5,1,16,13,0,0,104,57,70,0,14,1,0,2,0,0,0,0,1,1,5,0,0,0,2,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_5, .-op1f_card_analogbeast_ask_0_sound_5
+.global op1f_card_analogbeast_ask_0_sound_6
+.type op1f_card_analogbeast_ask_0_sound_6, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_6:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[740,7100,23200,14300,4000,4800,18432,24400]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[20898,4587,0,0,21626,9502,0,16383],\042lfo_active\042:false,\042lfo_params\042:[9"
+    .ascii "280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Beacon\042,\042octave\042:0,\042synt"
+    .ascii "h_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042values"
+    .ascii "\042:[0,0,0,3,7,0,16,19,0,0,99,51,70,0,0,1,0,2,0,0,1,13,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_6, .-op1f_card_analogbeast_ask_0_sound_6
+.global op1f_card_analogbeast_ask_0_sound_7
+.type op1f_card_analogbeast_ask_0_sound_7, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_7:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[3350,7900,25000,13300,4000,4800,18432,23800"
+    .ascii "],\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042dela"
+    .ascii "y\042,\042knobs\042:[23994,2293,7864,0,29162,4259,655,24575],\042lfo_active\042:false,\042lfo_para"
+    .ascii "ms\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Glass Flute\042,\042octa"
+    .ascii "ve\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbea"
+    .ascii "st\042,\042values\042:[3,2,0,6,1,1,16,8,0,0,69,44,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}"
+    .ascii "}"
+.size op1f_card_analogbeast_ask_0_sound_7, .-op1f_card_analogbeast_ask_0_sound_7
+.global op1f_card_analogbeast_ask_0_sound_8
+.type op1f_card_analogbeast_ask_0_sound_8, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_8:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[160,6050,18100,14900,4000,4800,18432,21100]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[19866,6225,11796,0,17038,8191,0,21162],\042lfo_active\042:false,\042lfo_params"
+    .ascii "\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Relay\042,\042octave\042:0,\042s"
+    .ascii "ynth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042val"
+    .ascii "ues\042:[1,0,0,0,-4,1,16,26,0,0,86,30,70,0,0,1,0,2,0,0,0,0,1,2,12,0,0,0,10,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_8, .-op1f_card_analogbeast_ask_0_sound_8
+.global op1f_card_analogbeast_ask_0_sound_9
+.type op1f_card_analogbeast_ask_0_sound_9, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_9:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[2970,7300,23600,13700,4000,4800,18432,21800"
+    .ascii "],\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042dela"
+    .ascii "y\042,\042knobs\042:[13674,6553,0,0,17694,7864,0,16383],\042lfo_active\042:false,\042lfo_params\042:["
+    .ascii "9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Paper Brass\042,\042octave\042:0"
+    .ascii ",\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042"
+    .ascii "values\042:[0,1,0,0,-7,0,16,38,0,76,116,67,70,0,0,1,0,2,48,1,0,0,0,0,0,0,0,0,4,0]}}"
+    .ascii "}"
+.size op1f_card_analogbeast_ask_0_sound_9, .-op1f_card_analogbeast_ask_0_sound_9
+.global op1f_card_analogbeast_ask_0_sound_10
+.type op1f_card_analogbeast_ask_0_sound_10, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_10:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[250,6600,19400,14800,4000,4800,18432,14400]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[24252,3604,0,6553,17366,13106,0,24575],\042lfo_active\042:false,\042lfo_params"
+    .ascii "\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Orbit Sync\042,\042octave\042"
+    .ascii ":0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042"
+    .ascii ",\042values\042:[0,0,2,0,5,1,16,17,0,0,83,24,70,0,0,1,0,2,0,0,0,0,1,1,7,0,0,0,8,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_10, .-op1f_card_analogbeast_ask_0_sound_10
+.global op1f_card_analogbeast_ask_0_sound_11
+.type op1f_card_analogbeast_ask_0_sound_11, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_11:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[2200,7900,22600,12700,4000,4800,18432,23300"
+    .ascii "],\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042dela"
+    .ascii "y\042,\042knobs\042:[21672,3604,0,0,26541,7208,0,24575],\042lfo_active\042:false,\042lfo_params\042:["
+    .ascii "9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Silk Ribbon\042,\042octave\042:0"
+    .ascii ",\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042"
+    .ascii "values\042:[2,0,0,0,3,5,16,10,0,0,106,38,70,0,0,1,9,3,64,1,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_11, .-op1f_card_analogbeast_ask_0_sound_11
+.global op1f_card_analogbeast_ask_0_sound_12
+.type op1f_card_analogbeast_ask_0_sound_12, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_12:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[8150,9300,22500,6900,4000,4800,18432,21300]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[13932,2949,9502,0,20970,9174,327,16383],\042lfo_active\042:false,\042lfo_param"
+    .ascii "s\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Dusk Bloom\042,\042octave"
+    .ascii "\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast"
+    .ascii "\042,\042values\042:[4,2,0,0,-6,0,16,13,0,0,114,80,70,0,0,1,0,2,0,0,0,0,1,1,8,0,0,0,1,0]}"
+    .ascii "}}"
+.size op1f_card_analogbeast_ask_0_sound_12, .-op1f_card_analogbeast_ask_0_sound_12
+.global op1f_card_analogbeast_ask_0_sound_13
+.type op1f_card_analogbeast_ask_0_sound_13, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_13:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[8870,10200,20600,6300,4000,4800,18432,19200"
+    .ascii "],\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042dela"
+    .ascii "y\042,\042knobs\042:[18576,3932,0,0,22609,7208,0,24575],\042lfo_active\042:false,\042lfo_params\042:["
+    .ascii "9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Slow Lantern\042,\042octave\042:"
+    .ascii "0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,"
+    .ascii "\042values\042:[2,0,0,0,5,1,16,-17,0,0,115,41,70,0,0,1,6,2,0,0,1,17,0,0,0,0,0,0,4,0]}}"
+    .ascii "}"
+.size op1f_card_analogbeast_ask_0_sound_13, .-op1f_card_analogbeast_ask_0_sound_13
+.global op1f_card_analogbeast_ask_0_sound_14
+.type op1f_card_analogbeast_ask_0_sound_14, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_14:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[7420,9700,21900,8200,4000,4800,18432,16200]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[17028,4259,7864,0,10157,16711,2621,16383],\042lfo_active\042:false,\042lfo_par"
+    .ascii "ams\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Rain Window\042,\042oct"
+    .ascii "ave\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbe"
+    .ascii "ast\042,\042values\042:[1,2,0,0,-4,0,16,17,0,0,108,49,70,0,0,1,0,2,0,0,0,0,1,2,22,0,0,0,2"
+    .ascii ",0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_14, .-op1f_card_analogbeast_ask_0_sound_14
+.global op1f_card_analogbeast_ask_0_sound_15
+.type op1f_card_analogbeast_ask_0_sound_15, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_15:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[8340,10100,21200,7400,4000,4800,18432,24900"
+    .ascii "],\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042dela"
+    .ascii "y\042,\042knobs\042:[18060,2621,0,0,15400,11140,0,21162],\042lfo_active\042:false,\042lfo_params\042:"
+    .ascii "[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Open Fifths\042,\042octave\042:"
+    .ascii "0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,"
+    .ascii "\042values\042:[0,2,0,0,3,5,16,8,0,0,95,32,70,0,0,1,0,2,0,0,1,22,1,1,7,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_15, .-op1f_card_analogbeast_ask_0_sound_15
+.global op1f_card_analogbeast_ask_0_sound_16
+.type op1f_card_analogbeast_ask_0_sound_16, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_16:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[7930,9700,22200,7700,4000,4800,18432,16400]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[20898,5898,13762,0,23264,5242,0,24575],\042lfo_active\042:false,\042lfo_params"
+    .ascii "\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Pale Choir\042,\042octave\042"
+    .ascii ":0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042"
+    .ascii ",\042values\042:[3,2,0,4,-4,0,16,11,0,0,117,44,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}"
+    .ascii "}"
+.size op1f_card_analogbeast_ask_0_sound_16, .-op1f_card_analogbeast_ask_0_sound_16
+.global op1f_card_analogbeast_ask_0_sound_17
+.type op1f_card_analogbeast_ask_0_sound_17, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_17:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[9300,10400,21400,5800,4000,4800,18432,20300"
+    .ascii "],\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042dela"
+    .ascii "y\042,\042knobs\042:[18318,4587,16711,0,18021,9174,983,16383],\042lfo_active\042:false,\042lfo_par"
+    .ascii "ams\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Polar Drift\042,\042oct"
+    .ascii "ave\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbe"
+    .ascii "ast\042,\042values\042:[4,0,0,0,9,1,16,16,0,0,118,62,70,0,0,1,0,2,0,0,0,0,1,1,11,0,0,0,0,"
+    .ascii "0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_17, .-op1f_card_analogbeast_ask_0_sound_17
+.global op1f_card_analogbeast_ask_0_sound_18
+.type op1f_card_analogbeast_ask_0_sound_18, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_18:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[90,3950,0,14900,4000,4800,18432,23800],\042fx_"
+    .ascii "active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kn"
+    .ascii "obs\042:[11868,5898,9174,0,12451,14417,0,16383],\042lfo_active\042:false,\042lfo_params\042:[92"
+    .ascii "80,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Short Reed\042,\042octave\042:0,\042s"
+    .ascii "ynth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042val"
+    .ascii "ues\042:[1,2,0,0,2,0,16,52,0,0,84,5,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_18, .-op1f_card_analogbeast_ask_0_sound_18
+.global op1f_card_analogbeast_ask_0_sound_19
+.type op1f_card_analogbeast_ask_0_sound_19, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_19:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[160,5800,0,12800,4000,4800,18432,24900],\042fx"
+    .ascii "_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042k"
+    .ascii "nobs\042:[15480,4259,0,0,27196,6881,327,24575],\042lfo_active\042:false,\042lfo_params\042:[928"
+    .ascii "0,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Maple Drop\042,\042octave\042:0,\042sy"
+    .ascii "nth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042valu"
+    .ascii "es\042:[2,0,0,0,-1,1,16,36,0,0,90,7,70,0,0,1,8,3,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_19, .-op1f_card_analogbeast_ask_0_sound_19
+.global op1f_card_analogbeast_ask_0_sound_20
+.type op1f_card_analogbeast_ask_0_sound_20, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_20:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[85,4900,0,14400,4000,4800,18432,23100],\042fx_"
+    .ascii "active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kn"
+    .ascii "obs\042:[24768,2621,19004,0,26541,6881,0,29353],\042lfo_active\042:false,\042lfo_params\042:[92"
+    .ascii "80,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Bright Pin\042,\042octave\042:0,\042s"
+    .ascii "ynth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042val"
+    .ascii "ues\042:[3,2,0,0,2,1,16,19,0,0,69,21,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_20, .-op1f_card_analogbeast_ask_0_sound_20
+.global op1f_card_analogbeast_ask_0_sound_21
+.type op1f_card_analogbeast_ask_0_sound_21, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_21:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[260,6650,0,12100,4000,4800,18432,23800],\042fx"
+    .ascii "_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042k"
+    .ascii "nobs\042:[10836,7536,0,0,19332,10813,1310,16383],\042lfo_active\042:false,\042lfo_params\042:[9"
+    .ascii "280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Dust Strings\042,\042octave\042:0"
+    .ascii ",\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042"
+    .ascii "values\042:[0,0,0,0,-8,5,16,58,0,0,98,8,70,0,0,1,0,2,0,0,1,12,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_21, .-op1f_card_analogbeast_ask_0_sound_21
+.global op1f_card_analogbeast_ask_0_sound_22
+.type op1f_card_analogbeast_ask_0_sound_22, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_22:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[450,9800,3800,13300,4000,4800,18432,18900],"
+    .ascii "\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042"
+    .ascii ",\042knobs\042:[23736,2293,9830,0,27196,3932,0,24575],\042lfo_active\042:false,\042lfo_params\042:"
+    .ascii "[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Soft Tines\042,\042octave\042:0"
+    .ascii ",\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042"
+    .ascii "values\042:[3,2,0,0,1,1,16,14,0,0,88,26,70,0,0,1,6,3,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_22, .-op1f_card_analogbeast_ask_0_sound_22
+.global op1f_card_analogbeast_ask_0_sound_23
+.type op1f_card_analogbeast_ask_0_sound_23, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_23:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[960,6200,27400,15400,4000,4800,18432,17400]"
+    .ascii ",\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay"
+    .ascii "\042,\042knobs\042:[27090,1966,0,0,22281,9830,0,24575],\042lfo_active\042:false,\042lfo_params\042:[9"
+    .ascii "280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Amber Organ\042,\042octave\042:0,"
+    .ascii "\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042v"
+    .ascii "alues\042:[2,2,0,0,0,1,16,8,0,0,60,8,70,0,0,1,11,3,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_23, .-op1f_card_analogbeast_ask_0_sound_23
+.global op1f_card_analogbeast_ask_0_sound_24
+.type op1f_card_analogbeast_ask_0_sound_24, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_24:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[630,9450,7300,12300,4000,4800,18432,19800],"
+    .ascii "\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042"
+    .ascii ",\042knobs\042:[16254,4587,7536,0,21298,5570,327,16383],\042lfo_active\042:false,\042lfo_params"
+    .ascii "\042:[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Cassette EP\042,\042octave"
+    .ascii "\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast"
+    .ascii "\042,\042values\042:[2,1,0,0,6,0,16,27,0,0,105,19,70,0,0,1,0,2,0,0,0,0,1,1,4,0,0,0,7,0]}}"
+    .ascii "}"
+.size op1f_card_analogbeast_ask_0_sound_24, .-op1f_card_analogbeast_ask_0_sound_24
+.global op1f_card_analogbeast_ask_0_sound_25
+.type op1f_card_analogbeast_ask_0_sound_25, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_25:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[350,8750,9200,13900,4000,4800,18432,23300],"
+    .ascii "\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042"
+    .ascii ",\042knobs\042:[17544,4915,13106,0,12451,6225,0,24575],\042lfo_active\042:false,\042lfo_params\042"
+    .ascii ":[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Reed Piano\042,\042octave\042:"
+    .ascii "0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,"
+    .ascii "\042values\042:[1,0,0,0,-3,5,16,26,0,0,97,27,70,0,0,1,0,2,0,0,0,0,1,2,8,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_25, .-op1f_card_analogbeast_ask_0_sound_25
+.global op1f_card_analogbeast_ask_0_sound_26
+.type op1f_card_analogbeast_ask_0_sound_26, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_26:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,3300,4200,16000,4000,4800,18432,24400],\042"
+    .ascii "fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,"
+    .ascii "\042knobs\042:[14190,8191,0,0,22609,5242,0,24575],\042lfo_active\042:false,\042lfo_params\042:[928"
+    .ascii "0,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Needle Run\042,\042octave\042:0,\042sy"
+    .ascii "nth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042valu"
+    .ascii "es\042:[0,2,0,0,0,0,16,48,0,0,79,8,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_26, .-op1f_card_analogbeast_ask_0_sound_26
+.global op1f_card_analogbeast_ask_0_sound_27
+.type op1f_card_analogbeast_ask_0_sound_27, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_27:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[85,4100,5800,15700,4000,4800,18432,23600],\042"
+    .ascii "fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,"
+    .ascii "\042knobs\042:[19866,3932,17038,0,12451,5242,0,24575],\042lfo_active\042:false,\042lfo_params\042:"
+    .ascii "[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Clockwork\042,\042octave\042:0,"
+    .ascii "\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042v"
+    .ascii "alues\042:[1,1,0,0,0,1,16,29,0,0,65,21,70,0,0,1,0,2,0,0,0,0,1,2,12,0,0,0,6,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_27, .-op1f_card_analogbeast_ask_0_sound_27
+.global op1f_card_analogbeast_ask_0_sound_28
+.type op1f_card_analogbeast_ask_0_sound_28, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_28:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[130,4600,3900,15300,4000,4800,18432,27100],"
+    .ascii "\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042"
+    .ascii ",\042knobs\042:[20640,3604,10485,0,21298,7208,0,21162],\042lfo_active\042:false,\042lfo_params\042"
+    .ascii ":[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Neon Steps\042,\042octave\042:"
+    .ascii "0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,"
+    .ascii "\042values\042:[4,0,0,0,2,1,16,21,0,0,88,15,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_28, .-op1f_card_analogbeast_ask_0_sound_28
+.global op1f_card_analogbeast_ask_0_sound_29
+.type op1f_card_analogbeast_ask_0_sound_29, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_29:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[240,4670,2400,15600,4000,4800,18432,23400],"
+    .ascii "\042fx_active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042"
+    .ascii ",\042knobs\042:[17028,7208,12451,0,27524,6881,0,24575],\042lfo_active\042:false,\042lfo_params\042"
+    .ascii ":[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Bubble Train\042,\042octave"
+    .ascii "\042:0,\042synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast"
+    .ascii "\042,\042values\042:[3,2,0,0,0,0,16,33,0,0,85,9,70,0,0,1,6,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_29, .-op1f_card_analogbeast_ask_0_sound_29
+.global op1f_card_analogbeast_ask_0_sound_30
+.type op1f_card_analogbeast_ask_0_sound_30, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_30:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,3960,0,15200,4000,4800,18432,26800],\042fx_"
+    .ascii "active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kn"
+    .ascii "obs\042:[8772,6225,4915,0,26541,8847,1966,8191],\042lfo_active\042:false,\042lfo_params\042:[92"
+    .ascii "80,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Low Knock\042,\042octave\042:0,\042sy"
+    .ascii "nth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042valu"
+    .ascii "es\042:[3,2,0,0,0,1,16,56,0,0,55,0,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_30, .-op1f_card_analogbeast_ask_0_sound_30
+.global op1f_card_analogbeast_ask_0_sound_31
+.type op1f_card_analogbeast_ask_0_sound_31, STT_OBJECT
+op1f_card_analogbeast_ask_0_sound_31:
+    .ascii "{\042op1f_engine\042:\042analogbeast\042,\042adsr\042:[64,2480,0,16000,4000,4800,18432,29400],\042fx_"
+    .ascii "active\042:false,\042fx_params\042:[10000,12000,8000,16000,0,0,0,0],\042fx_type\042:\042delay\042,\042kn"
+    .ascii "obs\042:[16512,3932,15072,0,3276,6881,23919,29353],\042lfo_active\042:false,\042lfo_params\042:"
+    .ascii "[9280,32606,1296,9200,0,0,0,0],\042lfo_type\042:\042value\042,\042name\042:\042Tin Tick\042,\042octave\042:0,\042"
+    .ascii "synth_version\042:4,\042type\042:\042dsynth\042,\042op1f_more\042:{\042engine\042:{\042name\042:\042analogbeast\042,\042va"
+    .ascii "lues\042:[1,0,1,0,18,3,16,14,0,0,54,0,70,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,4,0]}}}"
+.size op1f_card_analogbeast_ask_0_sound_31, .-op1f_card_analogbeast_ask_0_sound_31
 .balign 4
 .global op1f_card_analogbeast_ask_1
 .type op1f_card_analogbeast_ask_1, STT_OBJECT
